@@ -598,31 +598,5 @@ Y: {
   ],
 },
 
-Z: {
-  letter: "Z",
-  uppercase: "Z",
-  lowercase: "z",
-  instruction:
-    "Vamos desenhar a letra Z! Começa pelo traço superior, segue na diagonal e termina na base.",
-  paths: [
-    {
-      name: "Traço superior",
-      type: "line",
-      start: [300, 65],
-      end: [600, 65],
-    },
-    {
-      name: "Traço diagonal",
-      type: "line",
-      start: [600, 65],
-      end: [300, 390],
-    },
-    {
-      name: "Traço inferior",
-      type: "line",
-      start: [300, 390],
-      end: [600, 390],
-    },
-  ],
-},
+
 };
