@@ -95,38 +95,32 @@ export default function Header() {
       </a>
 
       {/* Desktop navigation */}
-      <nav
-        className="
-          absolute
-          right-[64px]
-          top-[53px]
-          hidden
-          items-center
-          gap-9
-          md:flex
-        "
-      >
-        <a
-          href="#letras"
-          className="text-[10px] font-extrabold text-alfabeto-dark transition-colors hover:text-alfabeto-coral"
-        >
-          As letras
-        </a>
+     
+{/* Desktop navigation */}
+<nav className="header-desktop-nav">
 
-        <a
-          href="#jardim"
-          className="text-[10px] font-extrabold text-alfabeto-dark transition-colors hover:text-alfabeto-coral"
-        >
-          O meu jardim
-        </a>
+  <a
+    href="#letras"
+    className="header-nav-link header-nav-letters"
+  >
+    As letras
+  </a>
 
-        <a
-          href="#familia"
-          className="flex h-[30px] items-center rounded-full bg-white px-5 text-[10px] font-extrabold text-alfabeto-dark transition-colors hover:bg-alfabeto-yellow"
-        >
-          Para a família
-        </a>
-      </nav>
+  <a
+    href="#jardim"
+    className="header-nav-link header-nav-garden"
+  >
+    O meu jardim
+  </a>
+
+  <a
+    href="#familia"
+    className="header-nav-link header-nav-family"
+  >
+    Para a família
+  </a>
+
+</nav>
 
       {/* Mobile menu button */}
       <button
