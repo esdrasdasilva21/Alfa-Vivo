@@ -33,7 +33,6 @@ html {
   width: 100%;
   min-height: 100%;
   margin: 0;
-
   scroll-behavior: smooth;
 }
 
@@ -145,13 +144,9 @@ button {
    HEADER - HAMBURGER
 ========================================= */
 
-/* Hamburger visível por padrão */
-
 .header-mobile-only {
   display: flex;
 }
-
-/* Painel mobile */
 
 .header-mobile-panel {
   display: block;
@@ -160,8 +155,6 @@ button {
 /* =========================================
    HEADER - COMPUTADORES
 ========================================= */
-
-/* Navegação normal a partir de 1024px */
 
 @media (min-width: 1024px) {
   .header-desktop-nav {
@@ -210,8 +203,6 @@ button {
 /* =========================================
    HEADER - DESKTOP FIGMA
 ========================================= */
-
-/* Coordenadas originais do Figma */
 
 @media (min-width: 1320px) {
   .header-desktop-nav {
@@ -441,19 +432,56 @@ button {
   min-height: 360px;
 }
 
+/* Área interna da ilustração */
+
+.hero-illustration-stage {
+  position: relative;
+
+  width: min(100%, 360px);
+  height: 300px;
+}
+
 /* Forma orgânica verde */
 
 .hero-illustration-shape {
-  width: min(100%, 360px);
-  height: 300px;
+  position: absolute;
+  inset: 0;
 
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
 
   background-color: var(--color-alfabeto-green);
 
   border-radius:
     42% 46% 43% 39% /
     43% 42% 46% 40%;
+}
+
+/* =========================================
+   HERO - LETRA A
+========================================= */
+
+.hero-letter-a {
+  position: absolute;
+
+  left: 30px;
+  bottom: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 150px;
+  height: 180px;
+
+  color: var(--color-alfabeto-coral);
+
+  font-family: "Nunito", sans-serif;
+  font-size: 170px;
+  font-weight: 900;
+  line-height: 1;
+
+  z-index: 2;
 }
 
 /* =========================================
@@ -475,9 +503,19 @@ button {
     min-height: 300px;
   }
 
-  .hero-illustration-shape {
+  .hero-illustration-stage {
     width: min(100%, 340px);
     height: 280px;
+  }
+
+  .hero-letter-a {
+    left: 24px;
+    bottom: 18px;
+
+    width: 130px;
+    height: 160px;
+
+    font-size: 150px;
   }
 }
 
@@ -530,8 +568,18 @@ button {
     min-height: 280px;
   }
 
-  .hero-illustration-shape {
+  .hero-illustration-stage {
     width: min(100%, 300px);
     height: 250px;
+  }
+
+  .hero-letter-a {
+    left: 20px;
+    bottom: 16px;
+
+    width: 115px;
+    height: 140px;
+
+    font-size: 130px;
   }
 }
