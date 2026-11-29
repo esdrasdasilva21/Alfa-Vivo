@@ -8,7 +8,7 @@ export default function Hero() {
           UM MUNDO INTEIRO DE A A Z
         </div>
 
-        {/* Título principal */}
+        {/* Título */}
         <h1 className="hero-title">
           Vamos descobrir
           <br />

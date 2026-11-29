@@ -235,3 +235,145 @@ button {
     padding: 0 12px;
   }
 }
+
+/* HERO SECTION */
+
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 600px;
+  background-color: var(--color-alfabeto-cream);
+}
+
+.hero-content {
+  position: relative;
+  width: 100%;
+  min-height: 600px;
+  box-sizing: border-box;
+}
+
+/* Etiqueta */
+
+.hero-label {
+  position: absolute;
+  left: 64px;
+  top: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 350px;
+  height: 56px;
+  box-sizing: border-box;
+
+  background-color: var(--color-alfabeto-green);
+  color: var(--color-alfabeto-dark);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+
+  border-radius: 9999px;
+}
+
+/* Título */
+
+.hero-title {
+  position: absolute;
+  left: 64px;
+  top: 148px;
+
+  width: 740px;
+  height: 160px;
+  box-sizing: border-box;
+
+  margin: 0;
+
+  color: var(--color-alfabeto-dark);
+
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Texto de apresentação */
+
+.hero-description {
+  position: absolute;
+  left: 64px;
+  top: 345px;
+
+  width: 660px;
+  height: 66px;
+  box-sizing: border-box;
+
+  margin: 0;
+
+  color: var(--color-alfabeto-dark);
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Botões */
+
+.hero-actions {
+  position: absolute;
+  left: 64px;
+  top: 454px;
+
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-button-primary,
+.hero-button-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 72px;
+  box-sizing: border-box;
+
+  border-radius: 14px;
+
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+/* Botão principal */
+
+.hero-button-primary {
+  width: 360px;
+
+  background-color: var(--color-alfabeto-yellow);
+  color: var(--color-alfabeto-dark);
+}
+
+.hero-button-primary:hover {
+  background-color: var(--color-alfabeto-coral);
+  transform: translateY(-2px);
+}
+
+/* Botão secundário */
+
+.hero-button-secondary {
+  width: 250px;
+
+  background-color: white;
+  color: var(--color-alfabeto-dark);
+
+  border: 1px solid #eee8df;
+}
+
+.hero-button-secondary:hover {
+  background-color: var(--color-alfabeto-blue);
+  transform: translateY(-2px);
+}
