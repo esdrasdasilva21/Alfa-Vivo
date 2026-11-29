@@ -95,41 +95,37 @@ export default function Header() {
       </a>
 
       {/* Desktop navigation */}
-     
-{/* Desktop navigation */}
-<nav className="header-desktop-nav">
+      <nav className="header-desktop-nav">
+        <a
+          href="#letras"
+          className="header-nav-link header-nav-letters"
+        >
+          As letras
+        </a>
 
-  <a
-    href="#letras"
-    className="header-nav-link header-nav-letters"
-  >
-    As letras
-  </a>
+        <a
+          href="#jardim"
+          className="header-nav-link header-nav-garden"
+        >
+          O meu jardim
+        </a>
 
-  <a
-    href="#jardim"
-    className="header-nav-link header-nav-garden"
-  >
-    O meu jardim
-  </a>
-
-  <a
-    href="#familia"
-    className="header-nav-link header-nav-family"
-  >
-    Para a família
-  </a>
-
-</nav>
+        <a
+          href="#familia"
+          className="header-nav-link header-nav-family"
+        >
+          Para a família
+        </a>
+      </nav>
 
       {/* Mobile menu button */}
       <button
         type="button"
         className="
+          header-mobile-only
           absolute
           right-6
           top-4
-          flex
           h-10
           w-10
           items-center
@@ -138,7 +134,6 @@ export default function Header() {
           text-alfabeto-dark
           transition-colors
           hover:bg-alfabeto-yellow
-          md:hidden
         "
         onClick={() => setIsMenuOpen((previous) => !previous)}
         aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
@@ -153,6 +148,7 @@ export default function Header() {
         <nav
           id="mobile-navigation"
           className="
+            header-mobile-panel
             absolute
             left-0
             right-0
@@ -164,7 +160,6 @@ export default function Header() {
             px-6
             py-5
             shadow-sm
-            md:hidden
           "
         >
           <div className="flex flex-col gap-4">

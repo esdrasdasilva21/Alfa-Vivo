@@ -1,5 +1,13 @@
 
+/* =========================================
+   TAILWIND
+========================================= */
+
 @import "tailwindcss";
+
+/* =========================================
+   DESIGN TOKENS
+========================================= */
 
 @theme {
   --color-alfabeto-cream: #fffaf1;
@@ -11,19 +19,40 @@
   --color-alfabeto-coral: #ef7867;
 }
 
-* {
+/* =========================================
+   RESET GLOBAL
+========================================= */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+
   scroll-behavior: smooth;
 }
 
 body {
+  width: 100%;
+  min-height: 100vh;
   margin: 0;
-  background: var(--color-alfabeto-cream);
+
+  background-color: var(--color-alfabeto-cream);
   color: var(--color-alfabeto-dark);
+
   font-family: "Nunito", sans-serif;
+
+  overflow-x: clip;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
 }
 
 button,
@@ -35,21 +64,27 @@ button {
   cursor: pointer;
 }
 
-/* Desktop navigation */
+/* =========================================
+   HEADER - NAVEGAÇÃO DESKTOP
+========================================= */
 
 .header-desktop-nav {
   position: absolute;
   inset: 0;
+
+  display: none;
 }
 
 .header-nav-link {
   position: absolute;
+
   display: flex;
   align-items: center;
   justify-content: center;
 
   font-size: 10px;
   font-weight: 800;
+
   color: var(--color-alfabeto-dark);
 
   white-space: nowrap;
@@ -98,6 +133,7 @@ button {
   height: 56px;
 
   border-radius: 9999px;
+
   background-color: white;
 }
 
@@ -105,168 +141,93 @@ button {
   background-color: var(--color-alfabeto-yellow);
 }
 
+/* =========================================
+   HEADER - RESPONSIVIDADE
+========================================= */
 
+/* Menu mobile visível por padrão */
 
-/* HERO SECTION */
-
-.hero {
-  width: 100%;
-  background-color: var(--color-alfabeto-cream);
-  padding: 24px 20px;
-}
-
-.hero-content {
+.header-mobile-only {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
 }
 
-/* Etiqueta */
+/* Painel do menu mobile */
 
-.hero-label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: var(--color-alfabeto-green);
-  color: var(--color-alfabeto-dark);
-
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-
-  padding: 10px 16px;
-  border-radius: 9999px;
+.header-mobile-panel {
+  display: block;
 }
 
-/* Título */
+/* Navegação desktop apenas quando há espaço */
 
-.hero-title {
-  color: var(--color-alfabeto-dark);
-
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.25;
-
-  margin-top: 24px;
-}
-
-/* Texto */
-
-.hero-description {
-  color: var(--color-alfabeto-dark);
-
-  font-size: 14px;
-  line-height: 1.5;
-
-  margin-top: 16px;
-}
-
-/* Botões */
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-
-  margin-top: 22px;
-}
-
-.hero-button-primary,
-.hero-button-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  min-height: 44px;
-  padding: 0 24px;
-
-  border-radius: 14px;
-
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-
-  transition:
-    background-color 180ms ease,
-    transform 180ms ease;
-}
-
-.hero-button-primary {
-  background-color: var(--color-alfabeto-yellow);
-  color: var(--color-alfabeto-dark);
-}
-
-.hero-button-primary:hover {
-  background-color: var(--color-alfabeto-coral);
-  transform: translateY(-2px);
-}
-
-.hero-button-secondary {
-  background-color: white;
-  color: var(--color-alfabeto-dark);
-
-  border: 1px solid #eee8df;
-}
-
-.hero-button-secondary:hover {
-  background-color: var(--color-alfabeto-blue);
-  transform: translateY(-2px);
-}
-
-/* Responsividade inicial */
-
-@media (max-width: 480px) {
-  .hero-title {
-    font-size: 28px;
+@media (min-width: 1320px) {
+  .header-desktop-nav {
+    display: block;
   }
 
-  .hero-description br {
+  .header-mobile-only {
     display: none;
   }
 
-  .hero-actions {
-    width: 100%;
-  }
-
-  .hero-button-primary,
-  .hero-button-secondary {
-    flex: 1;
-    padding: 0 12px;
+  .header-mobile-panel {
+    display: none;
   }
 }
 
-/* =====================================
-   HERO SECTION
-===================================== */
+/* =========================================
+   HERO - ESTRUTURA
+========================================= */
 
 .hero {
   position: relative;
+
   width: 100%;
+  max-width: 100%;
+
   min-height: 480px;
-  box-sizing: border-box;
 
   padding:
-    clamp(28px, 3.3vw, 48px)
-    clamp(24px, 2.8vw, 40px)
+    clamp(28px, 2.5vw, 36px)
+    clamp(20px, 4.45vw, 64px)
     48px;
 
   background-color: var(--color-alfabeto-cream);
 }
 
-/* Conteúdo principal */
+/* Layout das duas colunas */
+
+.hero-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 660px)
+    minmax(280px, 1fr);
+
+  align-items: center;
+
+  gap: clamp(24px, 3vw, 48px);
+
+  width: 100%;
+  max-width: 1320px;
+
+  margin: 0 auto;
+}
+
+/* =========================================
+   HERO - CONTEÚDO TEXTUAL
+========================================= */
 
 .hero-content {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 
-  width: min(100%, 660px);
+  width: 100%;
+  max-width: 660px;
+
+  min-width: 0;
 }
 
-/* =====================================
-   ETIQUETA
-===================================== */
+/* Etiqueta */
 
 .hero-label {
   display: flex;
@@ -276,7 +237,6 @@ button {
   width: clamp(260px, 24.6vw, 350px);
   height: clamp(44px, 3.9vw, 56px);
 
-  box-sizing: border-box;
   flex-shrink: 0;
 
   background-color: var(--color-alfabeto-green);
@@ -289,9 +249,7 @@ button {
   letter-spacing: 0.3px;
 }
 
-/* =====================================
-   TÍTULO
-===================================== */
+/* Título */
 
 .hero-title {
   width: 100%;
@@ -301,16 +259,14 @@ button {
 
   color: var(--color-alfabeto-dark);
 
-  font-size: clamp(34px, 4.2vw, 60px);
+  font-size: clamp(34px, 4.2vw, 48px);
   font-weight: 700;
   line-height: 1.1;
 
   letter-spacing: -0.8px;
 }
 
-/* =====================================
-   TEXTO DE APOIO
-===================================== */
+/* Texto de apoio */
 
 .hero-description {
   width: 100%;
@@ -320,13 +276,13 @@ button {
 
   color: var(--color-alfabeto-dark);
 
-  font-size: clamp(16px, 1.75vw, 22px);
+  font-size: clamp(16px, 1.75vw, 20px);
   line-height: 1.45;
 }
 
-/* =====================================
-   BOTÕES
-===================================== */
+/* =========================================
+   HERO - BOTÕES
+========================================= */
 
 .hero-actions {
   display: flex;
@@ -346,13 +302,13 @@ button {
 
   height: clamp(56px, 5vw, 72px);
 
-  box-sizing: border-box;
   flex-shrink: 0;
 
   border-radius: 14px;
 
   font-size: clamp(12px, 0.9vw, 14px);
   font-weight: 700;
+
   text-decoration: none;
 
   transition:
@@ -390,9 +346,67 @@ button {
   transform: translateY(-2px);
 }
 
-/* =====================================
-   RESPONSIVIDADE
-===================================== */
+/* =========================================
+   HERO - ILUSTRAÇÃO
+========================================= */
+
+.hero-illustration {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 100%;
+
+  min-width: 0;
+  min-height: 360px;
+}
+
+/* Forma orgânica verde */
+
+.hero-illustration-shape {
+  width: min(100%, 360px);
+  height: 300px;
+
+  flex-shrink: 0;
+
+  background-color: var(--color-alfabeto-green);
+
+  border-radius:
+    42% 46% 43% 39% /
+    43% 42% 46% 40%;
+}
+
+/* =========================================
+   HERO - TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+  .hero-layout {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 32px;
+  }
+
+  .hero-content {
+    max-width: 660px;
+  }
+
+  .hero-illustration {
+    min-height: 300px;
+  }
+
+  .hero-illustration-shape {
+    width: min(100%, 340px);
+    height: 280px;
+  }
+}
+
+/* =========================================
+   HERO - MOBILE
+========================================= */
 
 @media (max-width: 600px) {
   .hero {
@@ -424,6 +438,7 @@ button {
 
   .hero-actions {
     width: 100%;
+
     flex-direction: column;
     align-items: stretch;
   }
@@ -433,69 +448,14 @@ button {
     width: 100%;
     height: 56px;
   }
-}
-
-/* =====================================
-   HERO - LAYOUT PRINCIPAL
-===================================== */
-
-.hero-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 660px) minmax(280px, 1fr);
-  align-items: center;
-
-  gap: clamp(24px, 3vw, 48px);
-
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-}
-
-/* =====================================
-   HERO - ILUSTRAÇÃO
-===================================== */
-
-.hero-illustration {
-  position: relative;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  min-height: 360px;
-}
-
-/* Forma orgânica verde-clara */
-
-.hero-illustration-shape {
-  width: min(100%, 360px);
-  height: 300px;
-
-  background-color: var(--color-alfabeto-green);
-
-  border-radius:
-    42% 46% 43% 39% /
-    43% 42% 46% 40%;
-}
-
-/* =====================================
-   RESPONSIVIDADE DA HERO
-===================================== */
-
-@media (max-width: 900px) {
-  .hero-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
 
   .hero-illustration {
-    min-height: 300px;
+    min-height: 280px;
   }
 
   .hero-illustration-shape {
-    width: min(100%, 340px);
-    height: 280px;
+    width: min(100%, 300px);
+    height: 250px;
   }
 }
 
