@@ -1,3 +1,4 @@
+import CharacterPiu from "./character_piu";
 
 export default function HeroIllustration() {
   return (
@@ -48,7 +49,9 @@ export default function HeroIllustration() {
   />
 </svg>
 
-
+<div className="hero-illustration-character">
+  <CharacterPiu />
+</div> 
       </div>
     </div>
   )

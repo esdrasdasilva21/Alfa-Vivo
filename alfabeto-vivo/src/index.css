@@ -455,6 +455,8 @@ button {
   border-radius:
     42% 46% 43% 39% /
     43% 42% 46% 40%;
+
+  z-index: 1;
 }
 
 /* =========================================
@@ -464,30 +466,117 @@ button {
 .hero-letter-a {
   position: absolute;
 
-  left: 24px;
-  bottom: 12px;
+  left: 12px;
+  top: 50%;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
 
-  width: 190px;
-  height: 230px;
+  width: 175px;
+  height: 210px;
 
   color: var(--color-alfabeto-coral);
 
-  font-family: "Nunito", sans-serif;
-  font-size: 230px;
-  font-weight: 1000;
-  line-height: 0.85;
-  letter-spacing: -14px;
-
-  text-align: center;
-
-  transform: scaleX(1.08);
-  transform-origin: bottom center;
+  transform: translateY(-50%) scaleX(1.08);
+  transform-origin: center;
 
   z-index: 2;
+}
+
+/* =========================================
+   HERO - PERSONAGEM PIU
+========================================= */
+
+.hero-illustration-character {
+  position: absolute;
+
+  right: 10px;
+  top: 50%;
+
+  width: 145px;
+
+  transform: translateY(-50%);
+
+  z-index: 3;
+}
+
+/* Container da mascote */
+
+.character-piu {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+}
+
+/* SVG da mascote */
+
+.character-piu-svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  overflow: visible;
+}
+
+/* Corpo */
+
+.piu-body {
+  fill: var(--color-alfabeto-yellow);
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 5;
+
+  stroke-linejoin: round;
+}
+
+/* Asas */
+
+.piu-wing {
+  fill: #f5c846;
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 5;
+
+  stroke-linejoin: round;
+}
+
+/* Olhos */
+
+.piu-eye {
+  fill: white;
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 4;
+}
+
+/* Pupilas */
+
+.piu-pupil {
+  fill: var(--color-alfabeto-dark);
+}
+
+/* Bico */
+
+.piu-beak {
+  fill: var(--color-alfabeto-coral);
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 4;
+
+  stroke-linejoin: round;
+}
+
+/* Pés */
+
+.piu-feet {
+  fill: none;
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 6;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* =========================================
@@ -514,16 +603,16 @@ button {
     height: 280px;
   }
 
-.hero-letter-a {
-  left: 24px;
-  bottom: 18px;
+  .hero-letter-a {
+    left: 12px;
+    width: 155px;
+    height: 190px;
+  }
 
-  width: 160px;
-  height: 200px;
-
-  font-size: 200px;
-  letter-spacing: -12px;
-}
+  .hero-illustration-character {
+    right: 8px;
+    width: 130px;
+  }
 }
 
 /* =========================================
@@ -580,14 +669,14 @@ button {
     height: 250px;
   }
 
- .hero-letter-a {
-  left: 20px;
-  bottom: 16px;
+  .hero-letter-a {
+    left: 8px;
+    width: 125px;
+    height: 160px;
+  }
 
-  width: 130px;
-  height: 160px;
-
-  font-size: 160px;
-  letter-spacing: -10px;
-}
+  .hero-illustration-character {
+    right: 6px;
+    width: 115px;
+  }
 }

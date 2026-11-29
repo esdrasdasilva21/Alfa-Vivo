@@ -1,0 +1,68 @@
+
+/* ================================
+   CHARACTER PIU
+================================ */
+
+.character-piu {
+  width: 260px;
+  position: relative;
+  z-index: 3;
+}
+
+.character-piu-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Corpo */
+
+.piu-body {
+  fill: #ffd85a;
+  stroke: #2f2b27;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+/* Asas */
+
+.piu-wing {
+  fill: #f5c846;
+  stroke: #2f2b27;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+/* Olhos */
+
+.piu-eye {
+  fill: #ffffff;
+  stroke: #2f2b27;
+  stroke-width: 4;
+}
+
+/* Pupilas */
+
+.piu-pupil {
+  fill: #2f2b27;
+}
+
+/* Bico */
+
+.piu-beak {
+  fill: var(--color-alfabeto-coral);
+  stroke: #2f2b27;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+/* Pés */
+
+.piu-feet {
+  fill: none;
+  stroke: #2f2b27;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
