@@ -142,26 +142,60 @@ button {
 }
 
 /* =========================================
-   HEADER - RESPONSIVIDADE
+   HEADER - HAMBURGER
 ========================================= */
 
-/* Menu mobile visível por padrão */
+/* Hamburger visível por padrão */
 
 .header-mobile-only {
   display: flex;
 }
 
-/* Painel do menu mobile */
+/* Painel mobile */
 
 .header-mobile-panel {
   display: block;
 }
 
-/* Navegação desktop apenas quando há espaço */
+/* =========================================
+   HEADER - COMPUTADORES
+========================================= */
 
-@media (min-width: 1320px) {
+/* Navegação normal a partir de 1024px */
+
+@media (min-width: 1024px) {
   .header-desktop-nav {
-    display: block;
+    position: absolute;
+
+    top: 0;
+    right: 24px;
+    bottom: 0;
+    left: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 8px;
+  }
+
+  .header-nav-link {
+    position: static;
+    flex-shrink: 0;
+
+    height: 56px;
+  }
+
+  .header-nav-letters {
+    width: 100px;
+  }
+
+  .header-nav-garden {
+    width: 140px;
+  }
+
+  .header-nav-family {
+    width: 160px;
   }
 
   .header-mobile-only {
@@ -170,6 +204,49 @@ button {
 
   .header-mobile-panel {
     display: none;
+  }
+}
+
+/* =========================================
+   HEADER - DESKTOP FIGMA
+========================================= */
+
+/* Coordenadas originais do Figma */
+
+@media (min-width: 1320px) {
+  .header-desktop-nav {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+  }
+
+  .header-nav-link {
+    position: absolute;
+  }
+
+  .header-nav-letters {
+    left: 710px;
+    top: 42px;
+
+    width: 144px;
+    height: 56px;
+  }
+
+  .header-nav-garden {
+    left: 870px;
+    top: 42px;
+
+    width: 190px;
+    height: 56px;
+  }
+
+  .header-nav-family {
+    left: 1080px;
+    top: 42px;
+
+    width: 212px;
+    height: 56px;
   }
 }
 
@@ -380,10 +457,10 @@ button {
 }
 
 /* =========================================
-   HERO - TABLET
+   HERO - TABLET E ECRÃS INTERMÉDIOS
 ========================================= */
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .hero-layout {
     grid-template-columns: minmax(0, 1fr);
 
@@ -458,4 +535,3 @@ button {
     height: 250px;
   }
 }
-
