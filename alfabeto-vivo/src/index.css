@@ -236,96 +236,106 @@ button {
   }
 }
 
-/* HERO SECTION */
+/* =====================================
+   HERO SECTION
+===================================== */
 
 .hero {
   position: relative;
   width: 100%;
-  min-height: 600px;
+  min-height: 480px;
+  box-sizing: border-box;
+
+  padding:
+    clamp(28px, 3.3vw, 48px)
+    clamp(24px, 2.8vw, 40px)
+    48px;
+
   background-color: var(--color-alfabeto-cream);
 }
 
+/* Conteúdo principal */
+
 .hero-content {
-  position: relative;
-  width: 100%;
-  min-height: 600px;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  width: min(100%, 660px);
 }
 
-/* Etiqueta */
+/* =====================================
+   ETIQUETA
+===================================== */
 
 .hero-label {
-  position: absolute;
-  left: 64px;
-  top: 50px;
-
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 350px;
-  height: 56px;
+  width: clamp(260px, 24.6vw, 350px);
+  height: clamp(44px, 3.9vw, 56px);
+
   box-sizing: border-box;
+  flex-shrink: 0;
 
   background-color: var(--color-alfabeto-green);
   color: var(--color-alfabeto-dark);
 
-  font-size: 10px;
+  border-radius: 9999px;
+
+  font-size: clamp(10px, 0.85vw, 12px);
   font-weight: 800;
   letter-spacing: 0.3px;
-
-  border-radius: 9999px;
 }
 
-/* Título */
+/* =====================================
+   TÍTULO
+===================================== */
 
 .hero-title {
-  position: absolute;
-  left: 64px;
-  top: 148px;
+  width: 100%;
+  max-width: 740px;
 
-  width: 740px;
-  height: 160px;
-  box-sizing: border-box;
-
-  margin: 0;
+  margin: clamp(32px, 3.2vw, 46px) 0 0;
 
   color: var(--color-alfabeto-dark);
 
-  font-size: 32px;
+  font-size: clamp(34px, 4.2vw, 60px);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.1;
+
+  letter-spacing: -0.8px;
 }
 
-/* Texto de apresentação */
+/* =====================================
+   TEXTO DE APOIO
+===================================== */
 
 .hero-description {
-  position: absolute;
-  left: 64px;
-  top: 345px;
+  width: 100%;
+  max-width: 660px;
 
-  width: 660px;
-  height: 66px;
-  box-sizing: border-box;
-
-  margin: 0;
+  margin: clamp(22px, 2.4vw, 34px) 0 0;
 
   color: var(--color-alfabeto-dark);
 
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: clamp(16px, 1.75vw, 22px);
+  line-height: 1.45;
 }
 
-/* Botões */
+/* =====================================
+   BOTÕES
+===================================== */
 
 .hero-actions {
-  position: absolute;
-  left: 64px;
-  top: 454px;
-
   display: flex;
   align-items: center;
-  gap: 18px;
+  flex-wrap: wrap;
+
+  gap: clamp(12px, 1.25vw, 18px);
+
+  margin-top: clamp(30px, 3.1vw, 44px);
 }
 
 .hero-button-primary,
@@ -334,12 +344,14 @@ button {
   align-items: center;
   justify-content: center;
 
-  height: 72px;
+  height: clamp(56px, 5vw, 72px);
+
   box-sizing: border-box;
+  flex-shrink: 0;
 
   border-radius: 14px;
 
-  font-size: 12px;
+  font-size: clamp(12px, 0.9vw, 14px);
   font-weight: 700;
   text-decoration: none;
 
@@ -351,7 +363,7 @@ button {
 /* Botão principal */
 
 .hero-button-primary {
-  width: 360px;
+  width: clamp(260px, 25.3vw, 360px);
 
   background-color: var(--color-alfabeto-yellow);
   color: var(--color-alfabeto-dark);
@@ -365,7 +377,7 @@ button {
 /* Botão secundário */
 
 .hero-button-secondary {
-  width: 250px;
+  width: clamp(180px, 17.6vw, 250px);
 
   background-color: white;
   color: var(--color-alfabeto-dark);
@@ -376,4 +388,49 @@ button {
 .hero-button-secondary:hover {
   background-color: var(--color-alfabeto-blue);
   transform: translateY(-2px);
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 32px 20px 40px;
+  }
+
+  .hero-content {
+    width: 100%;
+  }
+
+  .hero-label {
+    width: min(100%, 280px);
+    height: 44px;
+  }
+
+  .hero-title {
+    font-size: clamp(30px, 8vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-description {
+    font-size: 16px;
+  }
+
+  .hero-description br {
+    display: none;
+  }
+
+  .hero-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-button-primary,
+  .hero-button-secondary {
+    width: 100%;
+    height: 56px;
+  }
 }
