@@ -464,22 +464,28 @@ button {
 .hero-letter-a {
   position: absolute;
 
-  left: 30px;
-  bottom: 20px;
+  left: 24px;
+  bottom: 12px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 150px;
-  height: 180px;
+  width: 190px;
+  height: 230px;
 
   color: var(--color-alfabeto-coral);
 
   font-family: "Nunito", sans-serif;
-  font-size: 170px;
-  font-weight: 900;
-  line-height: 1;
+  font-size: 230px;
+  font-weight: 1000;
+  line-height: 0.85;
+  letter-spacing: -14px;
+
+  text-align: center;
+
+  transform: scaleX(1.08);
+  transform-origin: bottom center;
 
   z-index: 2;
 }
@@ -508,15 +514,16 @@ button {
     height: 280px;
   }
 
-  .hero-letter-a {
-    left: 24px;
-    bottom: 18px;
+.hero-letter-a {
+  left: 24px;
+  bottom: 18px;
 
-    width: 130px;
-    height: 160px;
+  width: 160px;
+  height: 200px;
 
-    font-size: 150px;
-  }
+  font-size: 200px;
+  letter-spacing: -12px;
+}
 }
 
 /* =========================================
@@ -573,13 +580,14 @@ button {
     height: 250px;
   }
 
-  .hero-letter-a {
-    left: 20px;
-    bottom: 16px;
+ .hero-letter-a {
+  left: 20px;
+  bottom: 16px;
 
-    width: 115px;
-    height: 140px;
+  width: 130px;
+  height: 160px;
 
-    font-size: 130px;
-  }
+  font-size: 160px;
+  letter-spacing: -10px;
+}
 }
