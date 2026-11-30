@@ -1,5 +1,5 @@
-
 import HeroIllustration from "./HeroIllustration";
+import "../home-motion.css";
 export default function Hero() {
   return (
   
