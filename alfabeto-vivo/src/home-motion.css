@@ -111,7 +111,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-actions .hero-button-primary,
   .hero-actions .hero-button-secondary {
-    transition: none;
+    transition: nonee;
   }
 
   .hero-actions .hero-button-primary:hover,
