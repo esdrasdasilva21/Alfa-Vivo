@@ -1,0 +1,190 @@
+
+.learning-steps {
+  width: 100%;
+  padding: 28px clamp(24px, 4vw, 64px) 24px;
+  color: var(--color-alfabeto-dark, #29434b);
+}
+
+/* Título da secção */
+
+.learning-steps-header {
+  margin-bottom: 12px;
+}
+
+.learning-steps-heading {
+  margin: 0;
+  font-family: "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.3px;
+}
+
+/* Organização dos cartões */
+
+.learning-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Cartão individual */
+
+.learning-step-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-width: 0;
+  min-height: 60px;
+  padding: 12px 16px;
+
+  border-radius: 14px;
+}
+
+/* Cores dos cartões */
+
+.learning-step-card--blue {
+  background-color: var(--color-alfabeto-blue, #c7e8f5);
+}
+
+.learning-step-card--purple {
+  background-color: var(--color-alfabeto-purple, #d9c9f2);
+}
+
+.learning-step-card--green {
+  background-color: var(--color-alfabeto-green, #b9ddc5);
+}
+
+/* Número da etapa */
+
+.learning-step-number {
+  flex-shrink: 0;
+
+  font-family: "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Conteúdo do cartão */
+
+.learning-step-content {
+  min-width: 0;
+}
+
+.learning-step-title {
+  margin: 0 0 3px;
+
+  font-family: "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.learning-step-description {
+  margin: 0;
+
+  font-family: "Nunito", sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Rodapé da secção */
+
+.learning-steps-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-top: 16px;
+}
+
+.learning-steps-note,
+.learning-steps-meta {
+  margin: 0;
+
+  font-family: "Nunito", sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.learning-steps-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.learning-steps-note span {
+  font-size: 12px;
+}
+
+.learning-steps-meta {
+  white-space: nowrap;
+}
+
+/* Tablets e ecrãs menores */
+
+@media (max-width: 900px) {
+  .learning-steps-grid {
+    gap: 12px;
+  }
+
+  .learning-step-card {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .learning-step-description {
+    font-size: 10px;
+  }
+}
+
+/* Telemóveis */
+
+@media (max-width: 640px) {
+  .learning-steps {
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
+
+  .learning-steps-heading {
+    font-size: 18px;
+  }
+
+  .learning-steps-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .learning-step-card {
+    min-height: 68px;
+    padding: 14px 16px;
+  }
+
+  .learning-step-number {
+    font-size: 20px;
+  }
+
+  .learning-step-title {
+    font-size: 15px;
+  }
+
+  .learning-step-description {
+    font-size: 12px;
+  }
+
+  .learning-steps-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .learning-steps-note,
+  .learning-steps-meta {
+    font-size: 11px;
+  }
+}
