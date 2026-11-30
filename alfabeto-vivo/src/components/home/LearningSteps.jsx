@@ -1,4 +1,5 @@
 
+import { useEffect, useRef, useState } from "react";
 import LearningStepCard from "./LearningStepCard";
 import "./learning-steps.css";
 
@@ -24,9 +25,37 @@ const learningSteps = [
 ];
 
 export default function LearningSteps() {
+const sectionRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(section);
+        }
+      },
+      {
+        threshold: 0.15,
+      }
+    );
+
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
-      className="learning-steps"
+      ref={sectionRef}
+      className={`learning-steps ${
+        isVisible ? "learning-steps--visible" : ""
+      }`}
       aria-labelledby="learning-steps-title"
     >
       <div className="learning-steps-header">

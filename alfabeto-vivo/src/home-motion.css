@@ -63,3 +63,61 @@
 .hero-illustration {
   animation: hero-illustration-enter 900ms ease-out 250ms both;
 }
+
+
+
+/* Efeitos dos botões do Hero */
+.hero-actions .hero-button-primary,
+.hero-actions .hero-button-secondary {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+/* Botão principal */
+.hero-actions .hero-button-primary {
+  box-shadow: 0 4px 0 rgba(41, 67, 75, 0.08);
+}
+
+.hero-actions .hero-button-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 rgba(41, 67, 75, 0.08);
+}
+
+.hero-actions .hero-button-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 rgba(41, 67, 75, 0.08);
+}
+
+/* Botão secundário */
+.hero-actions .hero-button-secondary:hover {
+  transform: translateY(-3px);
+  background-color: #fffdf8;
+  box-shadow: 0 5px 12px rgba(41, 67, 75, 0.08);
+}
+
+.hero-actions .hero-button-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Acessibilidade: foco pelo teclado */
+.hero-actions a:focus-visible {
+  outline: 3px solid var(--color-alfabeto-dark);
+  outline-offset: 4px;
+}
+
+/* Respeitar utilizadores que preferem menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .hero-actions .hero-button-primary,
+  .hero-actions .hero-button-secondary {
+    transition: none;
+  }
+
+  .hero-actions .hero-button-primary:hover,
+  .hero-actions .hero-button-primary:active,
+  .hero-actions .hero-button-secondary:hover,
+  .hero-actions .hero-button-secondary:active {
+    transform: none;
+  }
+}
