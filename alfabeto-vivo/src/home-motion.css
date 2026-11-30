@@ -1,3 +1,65 @@
-.character-piu-svg {
-  animation: piu-float 2s ease-in-out infinite !important;
+
+/* =========================================
+   PIU - FLUTUAÇÃO DEFINITIVA
+========================================= */
+
+@keyframes piu-mascot-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.hero-illustration-character .character-piu-svg {
+  animation: piu-mascot-float 3.6s ease-in-out 1.2s infinite !important;
+}
+
+
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes hero-illustration-enter {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.hero-label {
+  animation: hero-enter 650ms ease-out 100ms both;
+}
+
+.hero-title {
+  animation: hero-enter 750ms ease-out 220ms both;
+}
+
+.hero-description {
+  animation: hero-enter 750ms ease-out 360ms both;
+}
+
+.hero-actions {
+  animation: hero-enter 750ms ease-out 500ms both;
+}
+
+.hero-illustration {
+  animation: hero-illustration-enter 900ms ease-out 250ms both;
 }
