@@ -1,0 +1,232 @@
+
+/* =========================================
+   HERO - ELEMENTOS DA ILUSTRAÇÃO
+   Letra A + Personagem Piu
+========================================= */
+
+/* =========================================
+   ÁREA DA ILUSTRAÇÃO
+========================================= */
+
+.hero-illustration {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 100%;
+
+  min-width: 0;
+  min-height: 360px;
+}
+
+/* Área interna */
+
+.hero-illustration-stage {
+  position: relative;
+
+  width: min(100%, 360px);
+  height: 300px;
+}
+
+/* =========================================
+   FORMA ORGÂNICA VERDE
+========================================= */
+
+.hero-illustration-shape {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  background-color: var(--color-alfabeto-green);
+
+  border-radius:
+    42% 46% 43% 39% /
+    43% 42% 46% 40%;
+
+  z-index: 1;
+}
+
+/* =========================================
+   LETRA A
+========================================= */
+
+.hero-letter-a {
+  position: absolute;
+
+  left: 12px;
+  top: 50%;
+
+  display: block;
+
+  width: 175px;
+  height: 210px;
+
+  color: var(--color-alfabeto-coral);
+
+  transform: translateY(-50%) scaleX(1.08);
+  transform-origin: center;
+
+  z-index: 2;
+}
+
+/* =========================================
+   PERSONAGEM PIU
+========================================= */
+
+.hero-illustration-character {
+  position: absolute;
+
+  right: 8px;
+  top: 50%;
+
+  width: 180px;
+
+  transform: translateY(-50%);
+
+  z-index: 3;
+}
+
+/* Container */
+
+.character-piu {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+}
+
+/* SVG */
+
+.character-piu-svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  overflow: visible;
+}
+
+/* =========================================
+   CORES DA MASCOTE
+========================================= */
+
+/* Corpo */
+
+.piu-body {
+  fill: var(--color-alfabeto-yellow);
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 5;
+
+  stroke-linejoin: round;
+}
+
+/* Asas */
+
+.piu-wing {
+  fill: #f5c846;
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 5;
+
+  stroke-linejoin: round;
+}
+
+/* Olhos */
+
+.piu-eye {
+  fill: white;
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 4;
+}
+
+/* Pupilas */
+
+.piu-pupil {
+  fill: var(--color-alfabeto-dark);
+}
+
+/* Bico */
+
+.piu-beak {
+  fill: var(--color-alfabeto-coral);
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 4;
+
+  stroke-linejoin: round;
+}
+
+/* Pés */
+
+.piu-feet {
+  fill: none;
+
+  stroke: var(--color-alfabeto-dark);
+  stroke-width: 6;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+  .hero-illustration {
+    min-height: 300px;
+  }
+
+  .hero-illustration-stage {
+    width: min(100%, 340px);
+    height: 280px;
+  }
+
+  .hero-letter-a {
+    left: 12px;
+
+    width: 155px;
+    height: 190px;
+  }
+
+  .hero-illustration-character {
+    right: 8px;
+
+    width: 165px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .hero-illustration {
+    min-height: 280px;
+  }
+
+  .hero-illustration-stage {
+    width: min(100%, 300px);
+    height: 250px;
+  }
+
+  .hero-letter-a {
+    left: 8px;
+
+    width: 125px;
+    height: 160px;
+  }
+
+  .hero-illustration-character {
+    right: 6px;
+
+    width: 145px;
+  }
+}

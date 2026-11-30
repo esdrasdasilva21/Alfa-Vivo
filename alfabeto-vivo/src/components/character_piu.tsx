@@ -1,10 +1,10 @@
-import "./character-piu.css";
+
 export default function CharacterPiu() {
   return (
     <div className="character-piu">
       <svg
         className="character-piu-svg"
-        viewBox="0 0 240 240"
+        viewBox="20 40 200 180"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-label="Piu, a mascote do Alfabeto Vivo"
@@ -56,7 +56,7 @@ export default function CharacterPiu() {
           ry="21"
         />
 
-        {/* Pupilas */}
+        {/* Pupila esquerda */}
         <circle
           className="piu-pupil"
           cx="100"
@@ -64,6 +64,7 @@ export default function CharacterPiu() {
           r="7"
         />
 
+        {/* Pupila direita */}
         <circle
           className="piu-pupil"
           cx="150"
@@ -77,12 +78,13 @@ export default function CharacterPiu() {
           d="M 105 132 Q 120 145 135 132 L 120 155 Z"
         />
 
-        {/* Pés */}
+        {/* Pé esquerdo */}
         <path
           className="piu-feet"
           d="M 90 205 L 90 215 M 80 215 L 100 215"
         />
 
+        {/* Pé direito */}
         <path
           className="piu-feet"
           d="M 150 205 L 150 215 M 140 215 L 160 215"
