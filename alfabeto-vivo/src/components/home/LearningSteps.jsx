@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import LearningStepCard from "./LearningStepCard";
 import "./learning-steps.css";
 
@@ -24,67 +24,69 @@ const learningSteps = [
   },
 ];
 
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 18,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: "easeOut",
+    },
+  },
+};
+
 export default function LearningSteps() {
-const sectionRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(section);
-        }
-      },
-      {
-        threshold: 0.15,
-      }
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section
-      ref={sectionRef}
-      className={`learning-steps ${
-        isVisible ? "learning-steps--visible" : ""
-      }`}
-      aria-labelledby="learning-steps-title"
-    >
-      <div className="learning-steps-header">
-        <h2
-          id="learning-steps-title"
-          className="learning-steps-heading"
+    <section className="learning-steps">
+      <div className="learning-steps-container">
+        <div className="learning-steps-heading">
+          <h2 className="learning-steps-title">
+            Cada letra, uma nova aventura.
+          </h2>
+        </div>
+
+        <motion.div
+          className="learning-steps-grid"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
         >
-          Cada letra, uma nova aventura.
-        </h2>
-      </div>
+          {learningSteps.map((step) => (
+            <LearningStepCard
+              key={step.number}
+              {...step}
+              variants={cardVariants}
+            />
+          ))}
+        </motion.div>
 
-      <div className="learning-steps-grid">
-        {learningSteps.map((step) => (
-          <LearningStepCard
-            key={step.number}
-            {...step}
-          />
-        ))}
-      </div>
+        <div className="learning-steps-footer">
+          <p>
+            Ao teu ritmo, uma descoberta de cada vez.
+          </p>
 
-      <div className="learning-steps-footer">
-        <p className="learning-steps-note">
-          <span aria-hidden="true">✦</span>
-          Ao teu ritmo, uma descoberta de cada vez.
-        </p>
-
-        <p className="learning-steps-meta">
-          3–5 anos <span aria-hidden="true">·</span> Português
-        </p>
+          <span>
+            3–5 anos · Português
+          </span>
+        </div>
       </div>
     </section>
   );

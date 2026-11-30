@@ -1,12 +1,25 @@
+import { motion } from "motion/react";
 
 export default function LearningStepCard({
   number,
   title,
   description,
   color,
+  variants,
 }) {
   return (
-    <article className={`learning-step-card learning-step-card--${color}`}>
+    <motion.article
+      className={`learning-step-card learning-step-card--${color}`}
+      variants={variants}
+      whileHover={{
+        y: -4,
+        boxShadow: "0 8px 18px rgba(41, 67, 75, 0.09)",
+      }}
+      transition={{
+        duration: 0.2,
+        ease: "easeOut",
+      }}
+    >
       <span className="learning-step-number">
         {number}
       </span>
@@ -20,6 +33,6 @@ export default function LearningStepCard({
           {description}
         </p>
       </div>
-    </article>
+    </motion.article>
   );
 }

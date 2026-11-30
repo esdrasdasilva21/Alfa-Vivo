@@ -342,11 +342,12 @@ button {
 /* Texto de apoio */
 
 
+
 .hero-description {
   width: 100%;
   max-width: 660px;
 
-  margin: 16px 0 18px;
+  margin: 32px 0 18px !important;
 
   color: var(--color-alfabeto-dark);
 

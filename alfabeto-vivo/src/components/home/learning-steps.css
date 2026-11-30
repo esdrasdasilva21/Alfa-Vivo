@@ -25,6 +25,8 @@
 .learning-steps-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+  margin-bottom: 18px ;
   gap: 16px;
 }
 
