@@ -2,6 +2,11 @@
 export default function CharacterPiu() {
   return (
     <div className="character-piu">
+      {/* Balão de apresentação */}
+      <div className="character-piu-bubble">
+        Olá! Eu sou o Piu.
+      </div>
+
       <svg
         className="character-piu-svg"
         viewBox="20 40 200 180"
