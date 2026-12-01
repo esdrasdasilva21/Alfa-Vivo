@@ -85,3 +85,9 @@
 
   background-color: #ffffff;
   border-radius: 999px;
+ color: var(--color-alfabeto-dark);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
