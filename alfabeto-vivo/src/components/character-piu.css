@@ -66,3 +66,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.character-piu-bubble {
+  position: absolute;
+
+  top: -22px;
+  left: 50%;
