@@ -1,16 +1,18 @@
-import "./letter-page.css";
-import { Link, useParams } from "react-router";
-import { ArrowLeft, Volume2 } from "lucide-react";
 
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import { ArrowLeft, Volume2, Check } from "lucide-react";
+
+import LetterDrawing from "../components/letter/LetterDrawing";
 import "./letter-page.css";
 
 const letterData = {
-    a: {
+  a: {
     uppercase: "A",
     lowercase: "a",
     word: "ananás",
     image: "/images/letters/letter-a-pineapple.png",
-    },
+  },
   b: {
     uppercase: "B",
     lowercase: "b",
@@ -29,138 +31,28 @@ const letterData = {
     word: "dado",
     image: "/images/letters/letter-d-dice.png",
   },
-  e: {
-    uppercase: "E",
-    lowercase: "e",
-    word: "elefante",
-    image: "🐘",
-  },
-  f: {
-    uppercase: "F",
-    lowercase: "f",
-    word: "flor",
-    image: "🌼",
-  },
-  g: {
-    uppercase: "G",
-    lowercase: "g",
-    word: "gato",
-    image: "🐱",
-  },
-  h: {
-    uppercase: "H",
-    lowercase: "h",
-    word: "hipopótamo",
-    image: "🦛",
-  },
-  i: {
-    uppercase: "I",
-    lowercase: "i",
-    word: "ilha",
-    image: "🏝️",
-  },
-  j: {
-    uppercase: "J",
-    lowercase: "j",
-    word: "janela",
-    image: "🪟",
-  },
-  k: {
-    uppercase: "K",
-    lowercase: "k",
-    word: "kiwi",
-    image: "🥝",
-  },
-  l: {
-    uppercase: "L",
-    lowercase: "l",
-    word: "lua",
-    image: "🌙",
-  },
-  m: {
-    uppercase: "M",
-    lowercase: "m",
-    word: "macaco",
-    image: "🐒",
-  },
-  n: {
-    uppercase: "N",
-    lowercase: "n",
-    word: "navio",
-    image: "🚢",
-  },
-  o: {
-    uppercase: "O",
-    lowercase: "o",
-    word: "ovelha",
-    image: "🐑",
-  },
-  p: {
-    uppercase: "P",
-    lowercase: "p",
-    word: "pato",
-    image: "🦆",
-  },
-  q: {
-    uppercase: "Q",
-    lowercase: "q",
-    word: "queijo",
-    image: "🧀",
-  },
-  r: {
-    uppercase: "R",
-    lowercase: "r",
-    word: "rato",
-    image: "🐭",
-  },
-  s: {
-    uppercase: "S",
-    lowercase: "s",
-    word: "sol",
-    image: "☀️",
-  },
-  t: {
-    uppercase: "T",
-    lowercase: "t",
-    word: "tartaruga",
-    image: "🐢",
-  },
-  u: {
-    uppercase: "U",
-    lowercase: "u",
-    word: "uva",
-    image: "🍇",
-  },
-  v: {
-    uppercase: "V",
-    lowercase: "v",
-    word: "vaca",
-    image: "🐄",
-  },
-  w: {
-    uppercase: "W",
-    lowercase: "w",
-    word: "waffle",
-    image: "🧇",
-  },
-  x: {
-    uppercase: "X",
-    lowercase: "x",
-    word: "xadrez",
-    image: "♟️",
-  },
-  y: {
-    uppercase: "Y",
-    lowercase: "y",
-    word: "yoga",
-    image: "🧘",
-  },
-  z: {
-    uppercase: "Z",
-    lowercase: "z",
-    word: "zebra",
-    image: "🦓",
-  },
+  e: { uppercase: "E", lowercase: "e", word: "elefante", image: "🐘" },
+  f: { uppercase: "F", lowercase: "f", word: "flor", image: "🌼" },
+  g: { uppercase: "G", lowercase: "g", word: "gato", image: "🐱" },
+  h: { uppercase: "H", lowercase: "h", word: "hipopótamo", image: "🦛" },
+  i: { uppercase: "I", lowercase: "i", word: "ilha", image: "🏝️" },
+  j: { uppercase: "J", lowercase: "j", word: "janela", image: "🪟" },
+  k: { uppercase: "K", lowercase: "k", word: "kiwi", image: "🥝" },
+  l: { uppercase: "L", lowercase: "l", word: "lua", image: "🌙" },
+  m: { uppercase: "M", lowercase: "m", word: "macaco", image: "🐒" },
+  n: { uppercase: "N", lowercase: "n", word: "navio", image: "🚢" },
+  o: { uppercase: "O", lowercase: "o", word: "ovelha", image: "🐑" },
+  p: { uppercase: "P", lowercase: "p", word: "pato", image: "🦆" },
+  q: { uppercase: "Q", lowercase: "q", word: "queijo", image: "🧀" },
+  r: { uppercase: "R", lowercase: "r", word: "rato", image: "🐭" },
+  s: { uppercase: "S", lowercase: "s", word: "sol", image: "☀️" },
+  t: { uppercase: "T", lowercase: "t", word: "tartaruga", image: "🐢" },
+  u: { uppercase: "U", lowercase: "u", word: "uva", image: "🍇" },
+  v: { uppercase: "V", lowercase: "v", word: "vaca", image: "🐄" },
+  w: { uppercase: "W", lowercase: "w", word: "waffle", image: "🧇" },
+  x: { uppercase: "X", lowercase: "x", word: "xadrez", image: "♟️" },
+  y: { uppercase: "Y", lowercase: "y", word: "yoga", image: "🧘" },
+  z: { uppercase: "Z", lowercase: "z", word: "zebra", image: "🦓" },
 };
 
 export default function LetterPage() {
@@ -168,6 +60,11 @@ export default function LetterPage() {
 
   const currentLetter = (letter || "a").toLowerCase();
   const data = letterData[currentLetter];
+
+  const [currentPhase, setCurrentPhase] = useState("discover");
+  const [drawingCompleted, setDrawingCompleted] = useState(false);
+
+  const canDraw = currentLetter === "a";
 
   function handleListen() {
     if (!data) return;
@@ -208,26 +105,39 @@ export default function LetterPage() {
   return (
     <main className="letter-page">
       <div className="letter-page-container">
-        {/* Regresso à grelha */}
         <Link to="/letras" className="letter-back-link">
           <ArrowLeft size={18} />
           Todas as letras
         </Link>
 
-        {/* Etapas de aprendizagem */}
-        <nav
-          className="letter-steps"
-          aria-label="Etapas de aprendizagem"
-        >
-          <div className="letter-step is-current">
+        {/* Navegação entre etapas */}
+        <nav className="letter-steps" aria-label="Etapas de aprendizagem">
+          <button
+            type="button"
+            className={`letter-step ${
+              currentPhase === "discover" ? "is-current" : ""
+            }`}
+            onClick={() => setCurrentPhase("discover")}
+            aria-current={currentPhase === "discover" ? "step" : undefined}
+          >
             <span className="letter-step-number">1</span>
             <span>Descobrir</span>
-          </div>
+          </button>
 
-          <div className="letter-step is-disabled">
-            <span className="letter-step-number">2</span>
+          <button
+            type="button"
+            className={`letter-step ${
+              currentPhase === "draw" ? "is-current" : ""
+            } ${!canDraw ? "is-disabled" : ""}`}
+            onClick={() => canDraw && setCurrentPhase("draw")}
+            disabled={!canDraw}
+            aria-current={currentPhase === "draw" ? "step" : undefined}
+          >
+            <span className="letter-step-number">
+              {drawingCompleted ? <Check size={15} /> : "2"}
+            </span>
             <span>Desenhar</span>
-          </div>
+          </button>
 
           <div className="letter-step is-disabled">
             <span className="letter-step-number">3</span>
@@ -235,76 +145,95 @@ export default function LetterPage() {
           </div>
         </nav>
 
-        {/* Título da letra */}
-        <header className="letter-page-heading">
-          <h1>
-            {data.uppercase} de {data.word}!
-          </h1>
+        {/* Conteúdo da etapa Descobrir */}
+        {currentPhase === "discover" && (
+          <>
+            <header className="letter-page-heading">
+              <h1>
+                {data.uppercase} de {data.word}!
+              </h1>
 
-          <p>
-            Olha para a letra. Depois, ouve o seu nome.
-          </p>
-        </header>
+              <p>
+                Olha para a letra. Depois, ouve o seu nome.
+              </p>
+            </header>
 
-        {/* Conteúdo da fase Descobrir */}
-        <section className="letter-discovery">
-          {/* Cartão da letra */}
-          <div className="letter-alphabet-card">
-            <div className="letter-alphabet-characters">
-              <span>{data.uppercase}</span>
-              <span>{data.lowercase}</span>
-            </div>
-
-            <div className="letter-alphabet-labels">
-              <span>MAIÚSCULA</span>
-              <span>MINÚSCULA</span>
-            </div>
-          </div>
-
-          {/* Cartão da palavra */}
-          <div className="letter-word-card">
-            <span className="letter-word-badge">
-              {data.uppercase}
-            </span>
-
-            <div className="letter-word-illustration">
-                {data.image.startsWith("/") ? (
-                    <img
-                    src={data.image}
-                    alt={`Ilustração de ${data.word}`}
-                    />
-                ) : (
-                    <span>{data.image}</span>
-                )}
+            <section className="letter-discovery">
+              <div className="letter-alphabet-card">
+                <div className="letter-alphabet-characters">
+                  <span>{data.uppercase}</span>
+                  <span>{data.lowercase}</span>
                 </div>
-                            <h2>
-              {data.word.charAt(0).toUpperCase() +
-                data.word.slice(1)}
-            </h2>
-          </div>
-        </section>
 
-        {/* Ações da fase Descobrir */}
-        <div className="letter-discovery-actions">
-          <button
-            type="button"
-            className="letter-listen-button"
-            onClick={handleListen}
-          >
-            <Volume2 size={20} />
-            Ouvir a letra
-          </button>
+                <div className="letter-alphabet-labels">
+                  <span>MAIÚSCULA</span>
+                  <span>MINÚSCULA</span>
+                </div>
+              </div>
 
-          <button
-            type="button"
-            className="letter-next-button"
-            disabled
-          >
-            Vamos desenhar
-          </button>
-        </div>
+              <div className="letter-word-card">
+                <span className="letter-word-badge">
+                  {data.uppercase}
+                </span>
 
-        {/* Rodapé */}
+                <div className="letter-word-illustration">
+                  {data.image.startsWith("/") ? (
+                    <img
+                      src={data.image}
+                      alt={`Ilustração de ${data.word}`}
+                    />
+                  ) : (
+                    <span>{data.image}</span>
+                  )}
+                </div>
+
+                <h2>
+                  {data.word.charAt(0).toUpperCase() +
+                    data.word.slice(1)}
+                </h2>
+              </div>
+            </section>
+
+            <div className="letter-discovery-actions">
+              <button
+                type="button"
+                className="letter-listen-button"
+                onClick={handleListen}
+              >
+                <Volume2 size={20} />
+                Ouvir a letra
+              </button>
+
+              <button
+                type="button"
+                className="letter-next-button"
+                onClick={() => canDraw && setCurrentPhase("draw")}
+                disabled={!canDraw}
+              >
+                Vamos desenhar
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Conteúdo da etapa Desenhar */}
+        {currentPhase === "draw" && canDraw && (
+          <>
+            <header className="letter-page-heading">
+              <h1>Agora é a tua vez!</h1>
+
+              <p>
+                Vamos desenhar a letra {data.uppercase} de {data.word}.
+              </p>
+            </header>
+
+            <LetterDrawing
+              key={currentLetter}
+              onComplete={() => setDrawingCompleted(true)}
+            />
+          </>
+        )}
+
         <footer className="letter-page-footer">
           <p>
             ✦ Ao teu ritmo, uma descoberta de cada vez.

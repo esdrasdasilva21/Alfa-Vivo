@@ -699,4 +699,18 @@
     flex-direction: column;
     gap: 8px;
   }
+  .letter-steps button {
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+.letter-steps button:disabled {
+  cursor: not-allowed;
+}
+
+.letter-steps button:focus-visible {
+  outline: 3px solid #29434b;
+  outline-offset: 4px;
+}
 }
