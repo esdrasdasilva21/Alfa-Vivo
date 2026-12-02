@@ -4,7 +4,8 @@
   import Header from "./components/Header";
   import Hero from "./components/Hero";
   import LearningSteps from "./components/home/learningSteps.jsx";
-  import LettersPage from "./pages/LettersPage";
+  import LettersPage from "./pages/LettersPage.jsx";
+  import LetterPage from "./pages/LetterPage.jsx";
 
   function HomePage() {
     return (
@@ -24,6 +25,7 @@
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/letras" element={<LettersPage />} />
+            <Route path="/letras/:letter" element={<LetterPage />}/>
           </Routes>
         </div>
       </BrowserRouter>
