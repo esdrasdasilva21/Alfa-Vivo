@@ -1,6 +1,4 @@
 import "./letter-page.css";
-
-
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Volume2 } from "lucide-react";
 
@@ -8,7 +6,7 @@ import "./letter-page.css";
 
 const letterData = {
     a: {
-    letter: "A",
+    uppercase: "A",
     lowercase: "a",
     word: "ananás",
     image: "/images/letters/letter-a-pineapple.png",
