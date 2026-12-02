@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Volume2, Check } from "lucide-react";
-
+import LetterPlay from "./LetterPlay";
 import LetterDrawing from "../components/letter/LetterDrawing";
 import "./letter-page.css";
 
@@ -139,10 +139,19 @@ export default function LetterPage() {
             <span>Desenhar</span>
           </button>
 
-          <div className="letter-step is-disabled">
+         
+            <button
+            type="button"
+            className={`letter-step ${
+                currentPhase === "play" ? "is-current" : ""
+            }`}
+            onClick={() => setCurrentPhase("play")}
+            aria-current={currentPhase === "play" ? "step" : undefined}
+            >
             <span className="letter-step-number">3</span>
             <span>Brincar</span>
-          </div>
+            </button>
+
         </nav>
 
         {/* Conteúdo da etapa Descobrir */}
@@ -227,16 +236,24 @@ export default function LetterPage() {
               </p>
             </header>
 
-            <LetterDrawing
-              key={currentLetter}
-              onComplete={() => setDrawingCompleted(true)}
-            />
-          </>
+                        {currentPhase === "draw" && (
+                <LetterDrawing
+                    key={currentLetter}
+                    onComplete={() => setDrawingCompleted(true)}
+                />
+                )}
+
+                {currentPhase === "play" && (
+                <LetterPlay
+                    data={letterData[currentLetter]}
+                    onBack={() => setCurrentPhase("draw")}
+                />
+                )}      </>
         )}
 
         <footer className="letter-page-footer">
           <p>
-             Ao teu ritmo, uma descoberta de cada vez.
+            ✦ Ao teu ritmo, uma descoberta de cada vez.
           </p>
 
           <span>3–5 anos · Português</span>
