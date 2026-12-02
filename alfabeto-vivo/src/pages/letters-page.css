@@ -12,6 +12,8 @@
   margin: 0 auto;
 }
 
+/* Introdução */
+
 .letters-intro {
   display: flex;
   align-items: center;
@@ -41,6 +43,8 @@
   font-weight: 700;
 }
 
+/* Grelha do alfabeto */
+
 .letters-grid {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -48,13 +52,14 @@
 }
 
 .letter-card {
+  position: relative;
   display: flex;
   min-height: 100px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  position: relative;
+
   isolation: isolate;
   overflow: hidden;
 
@@ -64,6 +69,8 @@
   color: #29434b;
 
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
   transition:
     transform 180ms ease,
     background-color 180ms ease,
@@ -72,28 +79,97 @@
 }
 
 .letter-card:hover {
-  transform: translateY(-3px);
   border-color: #ffca45;
   box-shadow: 0 5px 12px rgb(41 67 75 / 8%);
 }
 
 .letter-card.is-active {
-   border: 2px solid #e5b32e;
-  box-shadow: 0 4px 0 rgb(41 67 75 / 8%);
+  border: 2px solid #e5b32e;
   background: #ffffff;
   box-shadow: 0 4px 0 rgb(41 67 75 / 8%);
 }
 
+.letter-card:focus-visible {
+  outline: 3px solid #29434b;
+  outline-offset: 3px;
+}
+
 .letter-card-character {
+  position: relative;
+  z-index: 1;
+
   font-size: 32px;
   font-weight: 800;
   line-height: 1;
 }
 
 .letter-card-action {
+  position: relative;
+  z-index: 1;
+
   font-size: 11px;
   font-weight: 700;
 }
+
+/* Destaque amarelo deslizante */
+
+.letter-card-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  border-radius: inherit;
+  background: #ffca45;
+
+  pointer-events: none;
+}
+
+/* Celebração ao selecionar uma letra */
+
+.letter-celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  pointer-events: none;
+}
+
+.letter-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  font-size: 18px;
+  line-height: 1;
+  color: #ef7867;
+
+  pointer-events: none;
+}
+
+.particle-one {
+  margin-left: -12px;
+  margin-top: -12px;
+}
+
+.particle-two {
+  margin-left: 12px;
+  margin-top: -12px;
+  color: #29434b;
+}
+
+.particle-three {
+  margin-left: -12px;
+  margin-top: 12px;
+  color: #ef7867;
+}
+
+.particle-four {
+  margin-left: 12px;
+  margin-top: 12px;
+  color: #29434b;
+}
+
+/* Banner da letra selecionada */
 
 .letter-feature {
   display: flex;
@@ -106,12 +182,22 @@
   background: #c7e8f5;
 }
 
+.letter-feature-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 24px;
+}
+
 .letter-feature-art {
   position: relative;
   display: flex;
+
   width: 72px;
   height: 64px;
   flex-shrink: 0;
+
   align-items: center;
   justify-content: center;
 }
@@ -127,12 +213,14 @@
   position: absolute;
   top: 0;
   right: 0;
+
   color: #ffca45;
   font-size: 22px;
 }
 
 .letter-feature-content {
   flex: 1;
+  min-width: 0;
 }
 
 .letter-feature-content h2 {
@@ -146,10 +234,15 @@
   font-size: 14px;
 }
 
+/* Botão de descoberta */
+
 .letter-feature-button {
   display: flex;
+
   min-width: 220px;
   min-height: 56px;
+  flex-shrink: 0;
+
   align-items: center;
   justify-content: center;
 
@@ -164,13 +257,26 @@
 
   transition:
     transform 180ms ease,
-    box-shadow 180ms ease;
+    box-shadow 180ms ease,
+    background-color 180ms ease;
 }
 
 .letter-feature-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 rgb(41 67 75 / 10%);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 rgb(41 67 75 / 12%);
 }
+
+.letter-feature-button:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+.letter-feature-button:focus-visible {
+  outline: 3px solid #29434b;
+  outline-offset: 4px;
+}
+
+/* Rodapé */
 
 .letters-footer {
   display: flex;
@@ -188,6 +294,7 @@
 }
 
 /* Tablets */
+
 @media (max-width: 900px) {
   .letters-page {
     padding: 28px 32px;
@@ -201,12 +308,17 @@
     flex-wrap: wrap;
   }
 
+  .letter-feature-main {
+    flex-basis: 100%;
+  }
+
   .letter-feature-button {
     width: 100%;
   }
 }
 
 /* Telemóveis */
+
 @media (max-width: 560px) {
   .letters-page {
     padding: 24px 20px;
@@ -235,7 +347,6 @@
   .letter-card {
     min-height: 84px;
     border-radius: 14px;
-     will-change: transform;
   }
 
   .letter-card-character {
@@ -247,6 +358,10 @@
     padding: 20px;
   }
 
+  .letter-feature-main {
+    gap: 16px;
+  }
+
   .letter-feature-content h2 {
     font-size: 18px;
   }
@@ -255,33 +370,4 @@
     align-items: flex-start;
     flex-direction: column;
   }
-  .letter-card:focus-visible {
-  outline: 3px solid #29434b;
-  outline-offset: 4px;
-}
-
-.letter-feature-button:focus-visible {
-  outline: 3px solid #29434b;
-  outline-offset: 4px;
-}
-
-.letter-feature-content h2 {
-  overflow: hidden;
-}
-
-}
-.letter-card-highlight {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-
-  border-radius: inherit;
-  background: #ffca45;
-
-  pointer-events: none;
-}
-.letter-card-character,
-.letter-card-action {
-  position: relative;
-  z-index: 1;
 }

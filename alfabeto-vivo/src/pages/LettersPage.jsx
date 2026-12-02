@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import {
   motion,
@@ -73,10 +73,127 @@ const cardVariants = {
   },
 };
 
+const featureVariants = {
+  hidden: {
+    opacity: 0,
+    y: 12,
+    scale: 0.98,
+  },
+
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.25,
+      ease: "easeOut",
+    },
+  },
+
+  exit: {
+    opacity: 0,
+    y: -12,
+    scale: 0.98,
+    transition: {
+      duration: 0.18,
+      ease: "easeIn",
+    },
+  },
+};
+
+/* Celebração ao selecionar uma letra */
+
+function LetterCelebration({ letter }) {
+  const particles = [
+    {
+      symbol: "✦",
+      className: "particle-one",
+    },
+    {
+      symbol: "✧",
+      className: "particle-two",
+    },
+    {
+      symbol: "✦",
+      className: "particle-three",
+    },
+    {
+      symbol: "✧",
+      className: "particle-four",
+    },
+  ];
+
+  return (
+    <span
+      className="letter-celebration"
+      aria-hidden="true"
+    >
+      {particles.map((particle, index) => (
+        <motion.span
+          key={`${letter}-${index}`}
+          className={`letter-particle ${particle.className}`}
+          initial={{
+            opacity: 0,
+            scale: 0,
+            x: 0,
+            y: 0,
+          }}
+          animate={{
+            opacity: [0, 1, 0],
+            scale: [0, 1, 0.5],
+            x: [
+              0,
+              index % 2 === 0 ? -18 : 18,
+            ],
+            y: [
+              0,
+              index < 2 ? -20 : 20,
+            ],
+          }}
+          transition={{
+            duration: 0.6,
+            ease: "easeOut",
+          }}
+        >
+          {particle.symbol}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
 export default function LettersPage() {
   const [activeLetter, setActiveLetter] = useState("A");
+  const [celebrationKey, setCelebrationKey] = useState(0);
+
+  const celebrationTimer = useRef(null);
 
   const example = examples[activeLetter];
+
+  /* Limpar o temporizador ao sair da página */
+  useEffect(() => {
+    return () => {
+      if (celebrationTimer.current) {
+        clearTimeout(celebrationTimer.current);
+      }
+    };
+  }, []);
+
+  /* Selecionar uma letra e iniciar a celebração */
+  function handleLetterClick(letter) {
+    setActiveLetter(letter);
+
+    setCelebrationKey((current) => current + 1);
+
+    if (celebrationTimer.current) {
+      clearTimeout(celebrationTimer.current);
+    }
+
+    celebrationTimer.current = setTimeout(() => {
+      setCelebrationKey(0);
+      celebrationTimer.current = null;
+    }, 650);
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -114,13 +231,18 @@ export default function LettersPage() {
                 }`}
                 variants={cardVariants}
                 whileHover={{
-                  y: -4,
+                  y: -5,
                   scale: 1.04,
                 }}
                 whileTap={{
-                  scale: 0.94,
+                  scale: 0.95,
                 }}
-                onClick={() => setActiveLetter(letter)}
+                transition={{
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25,
+                }}
+                onClick={() => handleLetterClick(letter)}
                 aria-pressed={activeLetter === letter}
               >
                 {/* Destaque amarelo deslizante */}
@@ -135,6 +257,15 @@ export default function LettersPage() {
                     }}
                   />
                 )}
+
+                {/* Celebração da letra selecionada */}
+                {activeLetter === letter &&
+                  celebrationKey > 0 && (
+                    <LetterCelebration
+                      key={celebrationKey}
+                      letter={letter}
+                    />
+                  )}
 
                 {/* Letra do cartão */}
                 <span className="letter-card-character">
@@ -168,103 +299,86 @@ export default function LettersPage() {
               ease: "easeOut",
             }}
           >
-            {/* Letra ilustrativa */}
-            <div
-              className="letter-feature-art"
-              aria-hidden="true"
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={activeLetter}
-                  className="letter-feature-character"
-                  initial={{
-                    opacity: 0,
-                    scale: 0.7,
-                    rotate: -10,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    rotate: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.7,
-                    rotate: 10,
-                  }}
-                  transition={{
-                    duration: 0.2,
-                  }}
+            {/* Conteúdo sincronizado do banner */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeLetter}
+                className="letter-feature-main"
+                variants={featureVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                {/* Letra ilustrativa */}
+                <div
+                  className="letter-feature-art"
+                  aria-hidden="true"
                 >
-                  {activeLetter}
-                </motion.span>
-              </AnimatePresence>
-
-              <span className="letter-feature-decoration">
-                ✦
-              </span>
-            </div>
-
-            {/* Texto animado */}
-            <div className="letter-feature-content">
-              <h2>
-                <AnimatePresence mode="wait">
                   <motion.span
-                    key={activeLetter}
+                    className="letter-feature-character"
                     initial={{
-                      opacity: 0,
-                      y: 8,
+                      scale: 0.7,
+                      rotate: -10,
                     }}
                     animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    exit={{
-                      opacity: 0,
-                      y: -8,
+                      scale: 1,
+                      rotate: 0,
                     }}
                     transition={{
-                      duration: 0.2,
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 20,
                     }}
                   >
-                    Começamos pela letra {activeLetter}?
+                    {activeLetter}
                   </motion.span>
-                </AnimatePresence>
-              </h2>
 
-              <p>
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={activeLetter}
-                    initial={{
-                      opacity: 0,
-                      y: 6,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    exit={{
-                      opacity: 0,
-                      y: -6,
-                    }}
-                    transition={{
-                      duration: 0.2,
-                    }}
-                  >
+                  <span className="letter-feature-decoration">
+                    ✦
+                  </span>
+                </div>
+
+                {/* Texto da letra */}
+                <div className="letter-feature-content">
+                  <h2>
+                    Começamos pela letra {activeLetter}?
+                  </h2>
+
+                  <p>
                     {activeLetter} de {example}. Vamos
                     conhecê-la juntos!
-                  </motion.span>
-                </AnimatePresence>
-              </p>
-            </div>
+                  </p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Botão para descobrir a letra */}
             <Link
               to={`/letras/${activeLetter.toLowerCase()}`}
               className="letter-feature-button"
             >
-              Descobrir o {activeLetter}
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={activeLetter}
+                  initial={{
+                    opacity: 0,
+                    y: 6,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: -6,
+                  }}
+                  transition={{
+                    duration: 0.18,
+                  }}
+                >
+                  Descobrir o {activeLetter}
+                </motion.span>
+              </AnimatePresence>
             </Link>
           </motion.section>
 
@@ -283,7 +397,7 @@ export default function LettersPage() {
             }}
           >
             <p>
-               Todas as letras estão disponíveis.
+              Todas as letras estão disponíveis.
               Não há pressa para aprender.
             </p>
 
