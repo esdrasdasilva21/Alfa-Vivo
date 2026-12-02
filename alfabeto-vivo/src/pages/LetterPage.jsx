@@ -17,7 +17,7 @@ const letterData = {
     uppercase: "B",
     lowercase: "b",
     word: "bola",
-    image: "⚽",
+    image: "/images/letters/Mascote de Futebol Alegre.png",
   },
   c: {
     uppercase: "C",
