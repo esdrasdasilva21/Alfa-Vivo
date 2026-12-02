@@ -2,6 +2,11 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import "./letters-page.css";
+import {
+  motion,
+  AnimatePresence,
+  MotionConfig,
+} from "motion/react";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -35,6 +40,38 @@ const examples = {
 };
 
 export default function LettersPage() {
+    const gridVariants = {
+  hidden: {
+    opacity: 0,
+  },
+
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.04,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 18,
+    scale: 0.94,
+  },
+
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring",
+      stiffness: 260,
+      damping: 22,
+    },
+  },
+};
   const [activeLetter, setActiveLetter] = useState("A");
 
   const example = examples[activeLetter];
