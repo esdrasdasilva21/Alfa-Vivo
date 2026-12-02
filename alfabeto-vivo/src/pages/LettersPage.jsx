@@ -6,7 +6,7 @@ import {
   AnimatePresence,
   MotionConfig,
 } from "motion/react";
-
+import LetterPlay from "../components/play/LetterPlay";
 import "./letters-page.css";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
