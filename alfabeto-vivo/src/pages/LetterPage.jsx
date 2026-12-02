@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Volume2, Check } from "lucide-react";
@@ -29,7 +28,7 @@ const letterData = {
     uppercase: "D",
     lowercase: "d",
     word: "dado",
-    image: "/images/letters/letter-d-dice.png",
+    image: "/images/letters/letter-d-die.png",
   },
   e: { uppercase: "E", lowercase: "e", word: "elefante", image: "🐘" },
   f: { uppercase: "F", lowercase: "f", word: "flor", image: "🌼" },
@@ -61,6 +60,7 @@ export default function LetterPage() {
   const currentLetter = (letter || "a").toLowerCase();
   const data = letterData[currentLetter];
 
+  // "discover" | "draw" | "play"
   const [currentPhase, setCurrentPhase] = useState("discover");
   const [drawingCompleted, setDrawingCompleted] = useState(false);
 
@@ -139,19 +139,17 @@ export default function LetterPage() {
             <span>Desenhar</span>
           </button>
 
-         
-            <button
+          <button
             type="button"
             className={`letter-step ${
-                currentPhase === "play" ? "is-current" : ""
+              currentPhase === "play" ? "is-current" : ""
             }`}
             onClick={() => setCurrentPhase("play")}
             aria-current={currentPhase === "play" ? "step" : undefined}
-            >
+          >
             <span className="letter-step-number">3</span>
             <span>Brincar</span>
-            </button>
-
+          </button>
         </nav>
 
         {/* Conteúdo da etapa Descobrir */}
@@ -162,9 +160,7 @@ export default function LetterPage() {
                 {data.uppercase} de {data.word}!
               </h1>
 
-              <p>
-                Olha para a letra. Depois, ouve o seu nome.
-              </p>
+              <p>Olha para a letra. Depois, ouve o seu nome.</p>
             </header>
 
             <section className="letter-discovery">
@@ -181,9 +177,7 @@ export default function LetterPage() {
               </div>
 
               <div className="letter-word-card">
-                <span className="letter-word-badge">
-                  {data.uppercase}
-                </span>
+                <span className="letter-word-badge">{data.uppercase}</span>
 
                 <div className="letter-word-illustration">
                   {data.image.startsWith("/") ? (
@@ -197,8 +191,7 @@ export default function LetterPage() {
                 </div>
 
                 <h2>
-                  {data.word.charAt(0).toUpperCase() +
-                    data.word.slice(1)}
+                  {data.word.charAt(0).toUpperCase() + data.word.slice(1)}
                 </h2>
               </div>
             </section>
@@ -236,25 +229,34 @@ export default function LetterPage() {
               </p>
             </header>
 
-                        {currentPhase === "draw" && (
-                <LetterDrawing
-                    key={currentLetter}
-                    onComplete={() => setDrawingCompleted(true)}
-                />
-                )}
+            <LetterDrawing
+              key={currentLetter}
+              onComplete={() => setDrawingCompleted(true)}
+            />
 
-                {currentPhase === "play" && (
-                <LetterPlay
-                    data={letterData[currentLetter]}
-                    onBack={() => setCurrentPhase("draw")}
-                />
-                )}      </>
+            {drawingCompleted && (
+              <button
+                type="button"
+                className="letter-next-button"
+                onClick={() => setCurrentPhase("play")}
+              >
+                Vamos brincar
+              </button>
+            )}
+          </>
+        )}
+
+        {/* Conteúdo da etapa Brincar */}
+        {currentPhase === "play" && (
+          <LetterPlay
+            key={currentLetter}
+            data={data}
+            onBack={() => setCurrentPhase(canDraw ? "draw" : "discover")}
+          />
         )}
 
         <footer className="letter-page-footer">
-          <p>
-            ✦ Ao teu ritmo, uma descoberta de cada vez.
-          </p>
+          <p>✦ Ao teu ritmo, uma descoberta de cada vez.</p>
 
           <span>3–5 anos · Português</span>
         </footer>
