@@ -1,0 +1,253 @@
+
+.letters-page {
+  min-height: calc(100vh - 100px);
+  padding: 28px 64px 36px;
+  background: #fffaf1;
+  color: #29434b;
+}
+
+.letters-container {
+  width: 100%;
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+.letters-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.letters-intro h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.letters-intro p {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.letters-counter {
+  min-width: 260px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: #b9ddc5;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.letters-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.letter-card {
+  display: flex;
+  min-height: 100px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid #e9e7df;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #29434b;
+
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.letter-card:hover {
+  transform: translateY(-3px);
+  border-color: #ffca45;
+  box-shadow: 0 5px 12px rgb(41 67 75 / 8%);
+}
+
+.letter-card.is-active {
+  border: 2px solid #e5b32e;
+  background: #ffca45;
+  box-shadow: 0 4px 0 rgb(41 67 75 / 8%);
+}
+
+.letter-card-character {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.letter-card-action {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.letter-feature {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  margin-top: 28px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: #c7e8f5;
+}
+
+.letter-feature-art {
+  position: relative;
+  display: flex;
+  width: 72px;
+  height: 64px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.letter-feature-character {
+  color: #ef7867;
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.letter-feature-decoration {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #ffca45;
+  font-size: 22px;
+}
+
+.letter-feature-content {
+  flex: 1;
+}
+
+.letter-feature-content h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.letter-feature-content p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.letter-feature-button {
+  display: flex;
+  min-width: 220px;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #e5b32e;
+  border-radius: 14px;
+  background: #ffca45;
+  color: #29434b;
+
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.letter-feature-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgb(41 67 75 / 10%);
+}
+
+.letters-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-top: 28px;
+  color: #7b8580;
+  font-size: 12px;
+}
+
+.letters-footer p {
+  margin: 0;
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  .letters-page {
+    padding: 28px 32px;
+  }
+
+  .letters-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .letter-feature {
+    flex-wrap: wrap;
+  }
+
+  .letter-feature-button {
+    width: 100%;
+  }
+}
+
+/* Telemóveis */
+@media (max-width: 560px) {
+  .letters-page {
+    padding: 24px 20px;
+  }
+
+  .letters-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .letters-intro h1 {
+    font-size: 28px;
+  }
+
+  .letters-counter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .letters-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .letter-card {
+    min-height: 84px;
+    border-radius: 14px;
+  }
+
+  .letter-card-character {
+    font-size: 28px;
+  }
+
+  .letter-feature {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .letter-feature-content h2 {
+    font-size: 18px;
+  }
+
+  .letters-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -109,7 +109,7 @@ export default function LettersPage() {
 
         <footer className="letters-footer">
           <p>
-            ✦ Todas as letras estão disponíveis. Não há pressa para aprender.
+             Todas as letras estão disponíveis. Não há pressa para aprender.
           </p>
 
           <span>3–5 anos · Português</span>
