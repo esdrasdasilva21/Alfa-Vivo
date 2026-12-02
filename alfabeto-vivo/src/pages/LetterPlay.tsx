@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Volume2 } from "lucide-react";
+import LetterCelebration from "./LetterCelebration";
 import "./letter-play.css";
 
 type LetterData = {
@@ -11,11 +12,18 @@ type LetterData = {
 
 type LetterPlayProps = {
   data: LetterData;
+  /** A criança desenhou a letra antes de brincar? (ajusta o texto final) */
+  drawn?: boolean;
+  /** Para onde vai "Repetir a aventura" (ex.: voltar a Descobrir) */
+  onRepeatAdventure?: () => void;
+  /** Rota do botão "Ver o meu jardim" */
+  gardenPath?: string;
   onBack?: () => void;
   onFinish?: (result: { total: number; firstTryHits: number }) => void;
 };
 
 const TOTAL_ROUNDS = 3;
+const MIN_HITS_TO_CELEBRATE = 2; // acertos à primeira para abrir a celebração
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 function shuffle<T>(list: T[]): T[] {
@@ -58,7 +66,14 @@ function Picture({ image }: { image: string }) {
   );
 }
 
-export default function LetterPlay({ data, onBack, onFinish }: LetterPlayProps) {
+export default function LetterPlay({
+  data,
+  drawn = true,
+  onRepeatAdventure,
+  gardenPath,
+  onBack,
+  onFinish,
+}: LetterPlayProps) {
   const [session, setSession] = useState(0); // muda ao "Brincar outra vez"
   const [index, setIndex] = useState(0); // ronda atual
   const [picked, setPicked] = useState<string | null>(null);
@@ -131,7 +146,19 @@ export default function LetterPlay({ data, onBack, onFinish }: LetterPlayProps) 
     setFinished(false);
   }
 
-  /* Resultado final */
+  /* Celebração: 2 ou 3 acertos à primeira */
+  if (finished && firstTryHits >= MIN_HITS_TO_CELEBRATE) {
+    return (
+      <LetterCelebration
+        data={data}
+        drawn={drawn}
+        gardenPath={gardenPath}
+        onRepeat={onRepeatAdventure ?? restart}
+      />
+    );
+  }
+
+  /* Resultado final (menos de 2 acertos à primeira) */
   if (finished) {
     return (
       <section className="play" aria-live="polite">
