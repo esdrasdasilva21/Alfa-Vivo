@@ -1,57 +1,74 @@
+
+/* =========================================
+   LETTER DRAWING
+   Alfabeto Vivo
+========================================= */
+
 .letter-drawing {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+  font-family: "Nunito", sans-serif;
 }
+
+/* =========================================
+   CABEÇALHO DA ATIVIDADE
+========================================= */
 
 .letter-drawing-heading {
   display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.letter-drawing-icon {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  color: #29434b;
-  background: #ffca45;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .letter-drawing-heading h2 {
-  margin: 0 0 5px;
+  margin: 0;
   color: #29434b;
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
 }
 
 .letter-drawing-heading p {
   margin: 0;
-  color: #71817e;
-  font-size: 15px;
+  color: #53645e;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.5;
 }
 
-.letter-drawing-board {
+/* =========================================
+   LAYOUT PRINCIPAL
+========================================= */
+
+.letter-drawing-layout {
   width: 100%;
-  padding: 18px;
-  overflow: hidden;
-  border: 2px solid #e8eee8;
-  border-radius: 24px;
-  background: #fffdf8;
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(220px, 1fr);
+  align-items: stretch;
+  gap: 16px;
 }
 
-.letter-drawing-canvas-wrapper {
+.letter-drawing-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* =========================================
+   ÁREA DE DESENHO
+========================================= */
+
+.letter-drawing-board {
   width: 100%;
+  min-width: 0;
   overflow: hidden;
-  border-radius: 15px;
-  background-color: #fffaf1;
-  background-image: radial-gradient(#dce6dc 1px, transparent 1px);
-  background-size: 22px 22px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(41, 67, 75, 0.035);
 }
 
 .letter-drawing-canvas {
@@ -61,96 +78,127 @@
   aspect-ratio: 900 / 460;
   cursor: crosshair;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.letter-drawing-hint {
+/* =========================================
+   CARTÃO DE INCENTIVO
+========================================= */
+
+.letter-drawing-encouragement {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 18px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #d9c9f2;
+  box-shadow: 0 2px 12px rgba(41, 67, 75, 0.035);
+}
+
+/* Mascote e letra */
+
+.letter-drawing-mascot {
+  width: 100%;
+  min-height: 155px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding-top: 17px;
-  color: #71817e;
-  font-size: 13px;
-  text-align: center;
+  gap: 5px;
+  overflow: hidden;
 }
 
-.letter-drawing-hint-dot {
-  width: 9px;
-  height: 9px;
+.letter-drawing-big-letter {
   flex-shrink: 0;
-  border-radius: 50%;
-  background: #ffca45;
+  color: #ef7867;
+  font-size: clamp(70px, 7vw, 100px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -5px;
 }
 
-.letter-drawing-feedback {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 18px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.5;
+.letter-drawing-mascot img {
+  display: block;
+  width: min(48%, 135px);
+  max-height: 155px;
+  object-fit: contain;
+  object-position: center;
 }
 
-.letter-drawing-feedback.success {
-  color: #326d4b;
-  background: #e7f4e9;
+/* Mensagem */
+
+.letter-drawing-message {
+  margin-top: 12px;
 }
 
-.letter-drawing-feedback.retry {
-  color: #80652b;
-  background: #fff4d9;
+.letter-drawing-message h3 {
+  margin: 0 0 7px;
+  color: #29434b;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
 }
 
-.letter-drawing-progress {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.letter-drawing-message p {
+  margin: 0;
+  color: #536078;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
 }
 
-.letter-drawing-progress span {
-  padding: 8px 12px;
-  border-radius: 30px;
-  color: #7c8580;
-  background: #f0f2ed;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.letter-drawing-progress span.completed {
-  color: #326d4b;
-  background: #e7f4e9;
-}
+/* =========================================
+   BOTÕES DE AÇÃO
+========================================= */
 
 .letter-drawing-actions {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
 
 .letter-drawing-actions button {
-  min-height: 48px;
+  min-height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding: 0 20px;
-  border: none;
+  padding: 0 22px;
+  border: 1px solid #e6e8e1;
   border-radius: 13px;
+  color: #29434b;
+  background: #ffffff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
+  line-height: 1;
   cursor: pointer;
+
   transition:
     transform 0.2s ease,
     background-color 0.2s ease,
-    opacity 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.letter-drawing-actions button:hover:not(:disabled) {
+.letter-drawing-actions button svg {
+  flex-shrink: 0;
+}
+
+.letter-drawing-actions button:hover {
   transform: translateY(-2px);
+  border-color: #ffca45;
+  background: #fffdf7;
+  box-shadow: 0 4px 12px rgba(41, 67, 75, 0.06);
+}
+
+.letter-drawing-actions button:active {
+  transform: translateY(0);
 }
 
 .letter-drawing-actions button:focus-visible {
@@ -158,58 +206,221 @@
   outline-offset: 3px;
 }
 
+/* Botão Recomeçar */
+
 .letter-drawing-clear {
+  min-width: 130px;
   color: #53645e;
-  background: #edf1eb;
+  background: #ffffff;
 }
 
-.letter-drawing-clear:hover {
-  background: #e2e9e1;
-}
+/* Botão Ver como se faz */
 
-.letter-drawing-check {
+.letter-drawing-demo {
+  min-width: 150px;
   color: #29434b;
-  background: #ffca45;
+  background: #ffffff;
 }
 
-.letter-drawing-check:hover:not(:disabled) {
-  background: #f4bb2e;
+.letter-drawing-demo.is-active {
+  border-color: #ef7867;
+  color: #29434b;
+  background: #fff4ef;
 }
 
-.letter-drawing-check:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+/* =========================================
+   INDICAÇÃO INFERIOR
+========================================= */
+
+.letter-drawing-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #71817e;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-@media (max-width: 600px) {
+.letter-drawing-hint span {
+  flex-shrink: 0;
+  color: #d4ae38;
+  font-size: 15px;
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 850px) {
   .letter-drawing {
     gap: 18px;
   }
 
+  .letter-drawing-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(190px, 1fr);
+    gap: 13px;
+  }
+
+  .letter-drawing-encouragement {
+    padding: 16px 14px;
+  }
+
+  .letter-drawing-mascot {
+    min-height: 125px;
+  }
+
+  .letter-drawing-big-letter {
+    font-size: 72px;
+  }
+
+  .letter-drawing-mascot img {
+    max-height: 125px;
+  }
+
+  .letter-drawing-message h3 {
+    font-size: 17px;
+  }
+
+  .letter-drawing-message p {
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   TELEMÓVEIS
+========================================= */
+
+@media (max-width: 620px) {
+  .letter-drawing {
+    gap: 17px;
+  }
+
   .letter-drawing-heading h2 {
-    font-size: 20px;
+    font-size: 22px;
   }
 
   .letter-drawing-heading p {
     font-size: 13px;
   }
 
+  .letter-drawing-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .letter-drawing-main {
+    gap: 10px;
+  }
+
   .letter-drawing-board {
-    padding: 10px;
+    border-radius: 17px;
+  }
+
+  /* Cartão de incentivo horizontal */
+
+  .letter-drawing-encouragement {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
     border-radius: 18px;
+  }
+
+  .letter-drawing-mascot {
+    min-height: 110px;
+    gap: 0;
+  }
+
+  .letter-drawing-big-letter {
+    font-size: 62px;
+    letter-spacing: -3px;
+  }
+
+  .letter-drawing-mascot img {
+    width: 58%;
+    max-height: 105px;
+  }
+
+  .letter-drawing-message {
+    margin-top: 0;
+  }
+
+  .letter-drawing-message h3 {
+    font-size: 16px;
+  }
+
+  .letter-drawing-message p {
+    font-size: 12px;
+  }
+
+  /* Botões */
+
+  .letter-drawing-actions {
+    gap: 9px;
+  }
+
+  .letter-drawing-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .letter-drawing-hint {
     font-size: 11px;
-    line-height: 1.5;
+  }
+}
+
+/* =========================================
+   ECRÃS PEQUENOS
+========================================= */
+
+@media (max-width: 380px) {
+  .letter-drawing-encouragement {
+    grid-template-columns: 95px minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .letter-drawing-big-letter {
+    font-size: 52px;
+  }
+
+  .letter-drawing-mascot img {
+    max-height: 90px;
+  }
+
+  .letter-drawing-message h3 {
+    font-size: 14px;
+  }
+
+  .letter-drawing-message p {
+    font-size: 11px;
   }
 
   .letter-drawing-actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: stretch;
   }
 
   .letter-drawing-actions button {
     width: 100%;
+  }
+}
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-drawing-actions button {
+    transition: none;
+  }
+
+  .letter-drawing-actions button:hover {
+    transform: none;
   }
 }
