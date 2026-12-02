@@ -1,0 +1,215 @@
+.letter-drawing {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.letter-drawing-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.letter-drawing-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: #29434b;
+  background: #ffca45;
+}
+
+.letter-drawing-heading h2 {
+  margin: 0 0 5px;
+  color: #29434b;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.letter-drawing-heading p {
+  margin: 0;
+  color: #71817e;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.letter-drawing-board {
+  width: 100%;
+  padding: 18px;
+  overflow: hidden;
+  border: 2px solid #e8eee8;
+  border-radius: 24px;
+  background: #fffdf8;
+}
+
+.letter-drawing-canvas-wrapper {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  background-color: #fffaf1;
+  background-image: radial-gradient(#dce6dc 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.letter-drawing-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 460;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.letter-drawing-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-top: 17px;
+  color: #71817e;
+  font-size: 13px;
+  text-align: center;
+}
+
+.letter-drawing-hint-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffca45;
+}
+
+.letter-drawing-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.letter-drawing-feedback.success {
+  color: #326d4b;
+  background: #e7f4e9;
+}
+
+.letter-drawing-feedback.retry {
+  color: #80652b;
+  background: #fff4d9;
+}
+
+.letter-drawing-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.letter-drawing-progress span {
+  padding: 8px 12px;
+  border-radius: 30px;
+  color: #7c8580;
+  background: #f0f2ed;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.letter-drawing-progress span.completed {
+  color: #326d4b;
+  background: #e7f4e9;
+}
+
+.letter-drawing-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.letter-drawing-actions button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.letter-drawing-actions button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.letter-drawing-actions button:focus-visible {
+  outline: 3px solid #29434b;
+  outline-offset: 3px;
+}
+
+.letter-drawing-clear {
+  color: #53645e;
+  background: #edf1eb;
+}
+
+.letter-drawing-clear:hover {
+  background: #e2e9e1;
+}
+
+.letter-drawing-check {
+  color: #29434b;
+  background: #ffca45;
+}
+
+.letter-drawing-check:hover:not(:disabled) {
+  background: #f4bb2e;
+}
+
+.letter-drawing-check:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 600px) {
+  .letter-drawing {
+    gap: 18px;
+  }
+
+  .letter-drawing-heading h2 {
+    font-size: 20px;
+  }
+
+  .letter-drawing-heading p {
+    font-size: 13px;
+  }
+
+  .letter-drawing-board {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .letter-drawing-hint {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .letter-drawing-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .letter-drawing-actions button {
+    width: 100%;
+  }
+}
