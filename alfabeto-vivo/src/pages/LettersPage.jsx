@@ -334,7 +334,7 @@ export default function LettersPage() {
                   </motion.span>
 
                   <span className="letter-feature-decoration">
-                    ✦
+                
                   </span>
                 </div>
 

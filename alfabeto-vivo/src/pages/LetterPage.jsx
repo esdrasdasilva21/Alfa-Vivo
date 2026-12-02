@@ -236,7 +236,7 @@ export default function LetterPage() {
 
         <footer className="letter-page-footer">
           <p>
-            ✦ Ao teu ritmo, uma descoberta de cada vez.
+             Ao teu ritmo, uma descoberta de cada vez.
           </p>
 
           <span>3–5 anos · Português</span>
