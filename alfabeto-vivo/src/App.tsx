@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import LearningSteps from "./components/home/learningSteps.jsx";
+import LettersPage from "./pages/LettersPage.jsx";
 
 function HomePage() {
   return (
@@ -11,14 +12,6 @@ function HomePage() {
       <Hero />
       <LearningSteps />
     </>
-  );
-}
-
-function LettersPage() {
-  return (
-    <main>
-      <h1>Vamos aprender as letras!</h1>
-    </main>
   );
 }
 
