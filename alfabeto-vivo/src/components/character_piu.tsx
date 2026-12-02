@@ -1,4 +1,4 @@
-
+import "./character-piu.css";
 export default function CharacterPiu() {
   return (
     <div className="character-piu">

@@ -3,68 +3,15 @@
    CHARACTER PIU
 ================================ */
 
+
+/* ================================
+   CHARACTER PIU
+================================ */
+
 .character-piu {
   width: 260px;
   position: relative;
   z-index: 3;
-}
-
-.character-piu-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-/* Corpo */
-
-.piu-body {
-  fill: #ffd85a;
-  stroke: #2f2b27;
-  stroke-width: 5;
-  stroke-linejoin: round;
-}
-
-/* Asas */
-
-.piu-wing {
-  fill: #f5c846;
-  stroke: #2f2b27;
-  stroke-width: 5;
-  stroke-linejoin: round;
-}
-
-/* Olhos */
-
-.piu-eye {
-  fill: #ffffff;
-  stroke: #2f2b27;
-  stroke-width: 4;
-}
-
-/* Pupilas */
-
-.piu-pupil {
-  fill: #2f2b27;
-}
-
-/* Bico */
-
-.piu-beak {
-  fill: var(--color-alfabeto-coral);
-  stroke: #2f2b27;
-  stroke-width: 4;
-  stroke-linejoin: round;
-}
-
-/* Pés */
-
-.piu-feet {
-  fill: none;
-  stroke: #2f2b27;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ================================
@@ -80,7 +27,8 @@
   transform: translateX(-50%);
 
   width: 152px;
-  min-height: 28px;
+  min-height: 42px;
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
@@ -93,12 +41,86 @@
 
   color: var(--color-alfabeto-dark);
 
-  font-family: inherit;
+  font-family: "Nunito", sans-serif;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
 
   white-space: nowrap;
 
-  z-index: 4;
+  z-index: 10;
+}
+
+/* ================================
+   PIU SVG
+================================ */
+
+.character-piu-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ================================
+   CORPO
+================================ */
+
+.piu-body {
+  fill: #ffd85a;
+  stroke: #2f2b27;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+/* ================================
+   ASAS
+================================ */
+
+.piu-wing {
+  fill: #f5c846;
+  stroke: #2f2b27;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+/* ================================
+   OLHOS
+================================ */
+
+.piu-eye {
+  fill: #ffffff;
+  stroke: #2f2b27;
+  stroke-width: 4;
+}
+
+/* ================================
+   PUPILAS
+================================ */
+
+.piu-pupil {
+  fill: #2f2b27;
+}
+
+/* ================================
+   BICO
+================================ */
+
+.piu-beak {
+  fill: var(--color-alfabeto-coral);
+  stroke: #2f2b27;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+/* ================================
+   PÉS
+================================ */
+
+.piu-feet {
+  fill: none;
+  stroke: #2f2b27;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
