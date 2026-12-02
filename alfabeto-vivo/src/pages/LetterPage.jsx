@@ -23,13 +23,13 @@ const letterData = {
     uppercase: "C",
     lowercase: "c",
     word: "casa",
-    image: "🏠",
+    image: "/images/letters/letter-c-house.png",
   },
   d: {
     uppercase: "D",
     lowercase: "d",
     word: "dado",
-    image: "🎲",
+    image: "/images/letters/letter-d-dice.png",
   },
   e: {
     uppercase: "E",
