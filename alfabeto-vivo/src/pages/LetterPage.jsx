@@ -7,12 +7,12 @@ import { ArrowLeft, Volume2 } from "lucide-react";
 import "./letter-page.css";
 
 const letterData = {
-  a: {
-    uppercase: "A",
+    a: {
+    letter: "A",
     lowercase: "a",
     word: "ananás",
-    image: "🍍",
-  },
+    image: "/images/letters/letter-a-pineapple.png",
+    },
   b: {
     uppercase: "B",
     lowercase: "b",
@@ -269,15 +269,17 @@ export default function LetterPage() {
               {data.uppercase}
             </span>
 
-            <div
-              className="letter-word-illustration"
-              role="img"
-              aria-label={data.word}
-            >
-              {data.image}
-            </div>
-
-            <h2>
+            <div className="letter-word-illustration">
+                {data.image.startsWith("/") ? (
+                    <img
+                    src={data.image}
+                    alt={`Ilustração de ${data.word}`}
+                    />
+                ) : (
+                    <span>{data.image}</span>
+                )}
+                </div>
+                            <h2>
               {data.word.charAt(0).toUpperCase() +
                 data.word.slice(1)}
             </h2>
