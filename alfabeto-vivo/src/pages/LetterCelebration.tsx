@@ -1,11 +1,14 @@
+
 import { useEffect } from "react";
 import { Link } from "react-router";
 
 type LetterCelebrationProps = {
   data: { uppercase: string };
-  /** A criança desenhou a letra antes de brincar? Ajusta o texto. */
   drawn?: boolean;
   onRepeat: () => void;
+  onNext: () => void;
+  onCompleteAlphabet: () => void;
+  isLastLetter: boolean;
   gardenPath?: string;
 };
 
