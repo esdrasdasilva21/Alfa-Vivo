@@ -16,6 +16,9 @@ export default function LetterCelebration({
   data,
   drawn = true,
   onRepeat,
+  onNext,
+  onCompleteAlphabet,
+  isLastLetter,
   gardenPath = "/jardim",
 }: LetterCelebrationProps) {
   const title = `Boa! O ${data.uppercase} já é teu amigo.`;
