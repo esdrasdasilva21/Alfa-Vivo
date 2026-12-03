@@ -22,22 +22,27 @@ export default function LetterCelebration({
   gardenPath = "/jardim",
 }: LetterCelebrationProps) {
   const title = `Boa! O ${data.uppercase} já é teu amigo.`;
+
   const subtitle = drawn
     ? "Ouviste, desenhaste e brincaste. Olha o que fizeste crescer."
     : "Ouviste e brincaste. Olha o que fizeste crescer.";
+
   const badge =
     data.uppercase === "A"
       ? "Primeira letra descoberta"
       : "Nova letra descoberta";
 
-  // Lê o título em voz alta ao aparecer
   useEffect(() => {
     if (!("speechSynthesis" in window)) return;
+
     window.speechSynthesis.cancel();
+
     const utterance = new SpeechSynthesisUtterance(title);
     utterance.lang = "pt-PT";
     utterance.rate = 0.85;
+
     window.speechSynthesis.speak(utterance);
+
     return () => {
       window.speechSynthesis.cancel();
     };
@@ -45,10 +50,17 @@ export default function LetterCelebration({
 
   return (
     <section className="play celebrate" aria-live="polite">
-      <span className="celebrate__tag">Uma nova descoberta!</span>
+      <span className="celebrate__tag">
+        {isLastLetter ? "Alfabeto completo!" : "Uma nova descoberta!"}
+      </span>
 
       <header className="letter-page-heading">
-        <h1>{title}</h1>
+        <h1>
+          {isLastLetter
+            ? "Conseguiste! Descobriste todas as letras!"
+            : title}
+        </h1>
+
         <p>{subtitle}</p>
       </header>
 
@@ -73,13 +85,32 @@ export default function LetterCelebration({
       </span>
 
       <div className="play__actions">
-        <button type="button" className="play__btn" onClick={onRepeat}>
-          Repetir a aventura
+        <button
+          type="button"
+          className="play__btn"
+          onClick={onRepeat}
+        >
+          Repetir aventura
         </button>
 
-        <Link to={gardenPath} className="play__btn play__btn--primary">
+        <Link
+          to={gardenPath}
+          className="play__btn"
+        >
           Ver o meu jardim
         </Link>
+
+        <button
+          type="button"
+          className="play__btn play__btn--primary"
+          onClick={
+            isLastLetter
+              ? onCompleteAlphabet
+              : onNext
+          }
+        >
+          {isLastLetter ? "Concluir alfabeto" : "Próxima letra →"}
+        </button>
       </div>
 
       <p className="celebrate__note">
