@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Volume2 } from "lucide-react";
@@ -12,36 +13,41 @@ type LetterData = {
 
 type LetterPlayProps = {
   data: LetterData;
-  /** A criança desenhou a letra antes de brincar? (ajusta o texto final) */
   drawn?: boolean;
-  /** Para onde vai "Repetir a aventura" (ex.: voltar a Descobrir) */
   onRepeatAdventure?: () => void;
-  /** Rota do botão "Ver o meu jardim" */
+  onNextLetter: () => void;
+  onCompleteAlphabet: () => void;
+  isLastLetter: boolean;
   gardenPath?: string;
   onBack?: () => void;
   onFinish?: (result: { total: number; firstTryHits: number }) => void;
 };
 
 const TOTAL_ROUNDS = 3;
-const MIN_HITS_TO_CELEBRATE = 2; // acertos à primeira para abrir a celebração
+const MIN_HITS_TO_CELEBRATE = 2;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 function shuffle<T>(list: T[]): T[] {
   const copy = [...list];
+
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
+
   return copy;
 }
 
 function speak(text: string) {
   if (!("speechSynthesis" in window)) return;
+
   window.speechSynthesis.cancel();
+
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "pt-PT";
   utterance.rate = 0.8;
   utterance.pitch = 1;
+
   window.speechSynthesis.speak(utterance);
 }
 
@@ -70,22 +76,27 @@ export default function LetterPlay({
   data,
   drawn = true,
   onRepeatAdventure,
+  onNextLetter,
+  onCompleteAlphabet,
+  isLastLetter,
   gardenPath,
   onBack,
   onFinish,
 }: LetterPlayProps) {
-  const [session, setSession] = useState(0); // muda ao "Brincar outra vez"
-  const [index, setIndex] = useState(0); // ronda atual
+  const [session, setSession] = useState(0);
+  const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [solved, setSolved] = useState(false);
-  const [mistakes, setMistakes] = useState(0); // erros na ronda atual
+  const [mistakes, setMistakes] = useState(0);
   const [firstTryHits, setFirstTryHits] = useState(0);
   const [finished, setFinished] = useState(false);
+
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  // Cada ronda: a letra certa + 2 letras erradas, sempre diferentes entre rondas
+  // Gera três rondas com opções diferentes.
   const rounds = useMemo(() => {
     const others = shuffle(ALPHABET.filter((l) => l !== data.uppercase));
+
     return Array.from({ length: TOTAL_ROUNDS }, (_, i) =>
       shuffle([data.uppercase, others[i * 2], others[i * 2 + 1]])
     );
@@ -97,26 +108,32 @@ export default function LetterPlay({
     speak(`${data.uppercase}. Onde está a letra ${data.uppercase}?`);
   }, [data.uppercase]);
 
-  // Lê a pergunta ao entrar e a cada nova ronda
+  // Lê a pergunta ao entrar e a cada nova ronda.
   useEffect(() => {
     listen();
+
     return () => {
       window.speechSynthesis?.cancel();
     };
   }, [listen, index, session]);
 
-  // Depois de acertar, o foco passa para "Próxima ronda"
+  // Move o foco para o botão da próxima ronda.
   useEffect(() => {
     if (solved) nextRef.current?.focus();
   }, [solved]);
 
   function choose(letter: string) {
     if (solved) return;
+
     setPicked(letter);
 
     if (letter === data.uppercase) {
       setSolved(true);
-      if (mistakes === 0) setFirstTryHits((n) => n + 1);
+
+      if (mistakes === 0) {
+        setFirstTryHits((n) => n + 1);
+      }
+
       speak(`Muito bem! ${data.uppercase} de ${data.word}.`);
     } else {
       setMistakes((n) => n + 1);
@@ -130,6 +147,7 @@ export default function LetterPlay({
       onFinish?.({ total: TOTAL_ROUNDS, firstTryHits });
       return;
     }
+
     setIndex((i) => i + 1);
     setPicked(null);
     setSolved(false);
@@ -146,7 +164,7 @@ export default function LetterPlay({
     setFinished(false);
   }
 
-  /* Celebração: 2 ou 3 acertos à primeira */
+  // Celebração: dois ou três acertos à primeira.
   if (finished && firstTryHits >= MIN_HITS_TO_CELEBRATE) {
     return (
       <LetterCelebration
@@ -154,11 +172,14 @@ export default function LetterPlay({
         drawn={drawn}
         gardenPath={gardenPath}
         onRepeat={onRepeatAdventure ?? restart}
+        onNext={onNextLetter}
+        onCompleteAlphabet={onCompleteAlphabet}
+        isLastLetter={isLastLetter}
       />
     );
   }
 
-  /* Resultado final (menos de 2 acertos à primeira) */
+  // Resultado final: menos de dois acertos à primeira.
   if (finished) {
     return (
       <section className="play" aria-live="polite">
@@ -191,8 +212,8 @@ export default function LetterPlay({
   const status = solved
     ? `Muito bem! ${data.uppercase} de ${data.word}.`
     : mistakes > 0
-    ? "Quase! Tenta outra vez, sem pressa."
-    : "Não há problema em experimentar. Vamos aprender juntos.";
+      ? "Quase! Tenta outra vez, sem pressa."
+      : "Não há problema em experimentar. Vamos aprender juntos.";
 
   return (
     <section className="play">
@@ -243,6 +264,7 @@ export default function LetterPlay({
       <div className="play__cards">
         {options.map((letter) => {
           const isRight = solved && letter === data.uppercase;
+
           const isWrong =
             picked === letter && letter !== data.uppercase && !solved;
 
