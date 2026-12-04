@@ -266,4 +266,116 @@ export const letterGuides: Record<string, LetterGuide> = {
     ],
   },
 
+  J: {
+    letter: "J",
+    uppercase: "J",
+    lowercase: "j",
+    instruction:
+      "Vamos desenhar a letra J! Começa pelo traço superior, desce e termina com a curva.",
+    paths: [
+      {
+        name: "Traço superior",
+        type: "line",
+        start: [300, 65],
+        end: [620, 65],
+      },
+      {
+        name: "Traço vertical",
+        type: "line",
+        start: [620, 65],
+        end: [620, 300],
+      },
+      {
+        name: "Curva inferior",
+        type: "cubic",
+        start: [620, 300],
+        controlPoint: [620, 430],
+        controlPoint2: [400, 430],
+        end: [300, 330],
+      },
+    ],
+  },
+
+  K: {
+    letter: "K",
+    uppercase: "K",
+    lowercase: "k",
+    instruction:
+      "Vamos desenhar a letra K! Faz primeiro o traço vertical e depois as duas diagonais.",
+    paths: [
+      {
+        name: "Traço vertical",
+        type: "line",
+        start: [300, 65],
+        end: [300, 390],
+      },
+      {
+        name: "Diagonal superior",
+        type: "line",
+        start: [300, 225],
+        end: [620, 65],
+      },
+      {
+        name: "Diagonal inferior",
+        type: "line",
+        start: [300, 225],
+        end: [620, 390],
+      },
+    ],
+  },
+
+  L: {
+    letter: "L",
+    uppercase: "L",
+    lowercase: "l",
+    instruction:
+      "Vamos desenhar a letra L! Começa no topo, desce e depois desenha o traço da base.",
+    paths: [
+      {
+        name: "Traço vertical",
+        type: "line",
+        start: [320, 65],
+        end: [320, 390],
+      },
+      {
+        name: "Traço inferior",
+        type: "line",
+        start: [320, 390],
+        end: [620, 390],
+      },
+    ],
+  },
+M: {
+  letter: "M",
+  uppercase: "M",
+  lowercase: "m",
+  instruction:
+    "Vamos desenhar a letra M! Começa no topo, desce, sobe até ao centro e volta a descer.",
+  paths: [
+    {
+      name: "Traço vertical esquerdo",
+      type: "line",
+      start: [300, 65],
+      end: [300, 390],
+    },
+    {
+      name: "Diagonal descendente",
+      type: "line",
+      start: [300, 65],
+      end: [450, 230],
+    },
+    {
+      name: "Diagonal ascendente",
+      type: "line",
+      start: [450, 230],
+      end: [600, 65],
+    },
+    {
+      name: "Traço vertical direito",
+      type: "line",
+      start: [600, 65],
+      end: [600, 390],
+    },
+  ],
+},
 };
