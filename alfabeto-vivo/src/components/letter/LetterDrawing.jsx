@@ -335,10 +335,13 @@ export default function LetterDrawing({ onComplete }) {
 
       {/* Título e instruções */}
       <motion.header
-        className="letter-drawing-heading"
-        initial={entranceInitial}
-        animate={{ opacity: 1, y: 0 }}
-        transition={entranceTransition}
+  className="letter-drawing-heading"
+  initial={{ opacity: 0, y: 100 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{
+    duration: 2,
+    ease: "easeOut",
+  }}
       >
         <h2>Vamos desenhar o A!</h2>
         <p>Começa no ponto 1 e segue o caminho.</p>
