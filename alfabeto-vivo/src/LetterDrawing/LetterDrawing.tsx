@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -12,24 +13,26 @@ import {
   useReducedMotion,
 } from "motion/react";
 
-import { getStroke } from "perfect-freehand";
+import {
+  CANVAS_WIDTH,
+  CANVAS_HEIGHT,
+  renderCanvas,
+} from "./Utils/canvasRenderer";
+
 import { RotateCcw, Pencil } from "lucide-react";
 
 import "./letter-drawing.css";
 
-// Altera este caminho quando colocares a imagem do Piu.
+// Imagem da mascote Piu.
 const PIU_IMAGE = "/images/mascots/piu.png";
 
-const CANVAS_WIDTH = 900;
-const CANVAS_HEIGHT = 460;
-
 import type {
-  Coordinate,
   DrawingPoint,
   LetterPath,
 } from "./types/drawing.types";
 
 import { validateDrawing } from "./Utils/drawingValidation";
+
 type LetterDrawingProps = {
   onComplete?: () => void;
 };
@@ -52,187 +55,6 @@ const letterAPaths: LetterPath[] = [
   },
 ];
 
-const FREEHAND_OPTIONS = {
-  size: 17,
-  thinning: 0.5,
-  smoothing: 0.5,
-  streamline: 0.5,
-  simulatePressure: true,
-};
-
-function getStrokePoints(path: LetterPath): DrawingPoint[] {
-  const points: DrawingPoint[] = [];
-  const total = 45;
-
-  for (let i = 0; i <= total; i += 1) {
-    const progress = i / total;
-
-    points.push([
-      path.start[0] + (path.end[0] - path.start[0]) * progress,
-      path.start[1] + (path.end[1] - path.start[1]) * progress,
-      0.5,
-    ]);
-  }
-
-  return points;
-}
-
-function drawStroke(
-  ctx: CanvasRenderingContext2D,
-  points: DrawingPoint[],
-  color = "#29434b",
-) {
-  if (points.length === 0) return;
-
-  const outline = getStroke(points, FREEHAND_OPTIONS);
-
-  if (outline.length === 0) return;
-
-  ctx.beginPath();
-  ctx.moveTo(outline[0][0], outline[0][1]);
-
-  for (let i = 1; i < outline.length; i += 1) {
-    ctx.lineTo(outline[i][0], outline[i][1]);
-  }
-
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-}
-
-function drawNumberMarker(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  number: number,
-) {
-  ctx.beginPath();
-  ctx.arc(x, y, 24, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffca45";
-  ctx.fill();
-
-  ctx.fillStyle = "#29434b";
-  ctx.font = "bold 22px Nunito, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(String(number), x, y + 1);
-}
-
-function drawGuide(ctx: CanvasRenderingContext2D) {
-  ctx.save();
-
-  ctx.setLineDash([]);
-
-  [120, 255, 400].forEach((y) => {
-    ctx.beginPath();
-    ctx.moveTo(45, y);
-    ctx.lineTo(855, y);
-    ctx.strokeStyle = "#e7e9e3";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  });
-
-  letterAPaths.forEach((path) => {
-    ctx.beginPath();
-    ctx.moveTo(...path.start);
-    ctx.lineTo(...path.end);
-
-    ctx.strokeStyle = "#e4e7dd";
-    ctx.lineWidth = 24;
-    ctx.lineCap = "round";
-    ctx.setLineDash([2, 13]);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(...path.start);
-    ctx.lineTo(...path.end);
-
-    ctx.strokeStyle = "#aab8aa";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 10]);
-    ctx.stroke();
-  });
-
-  ctx.setLineDash([]);
-
-  drawNumberMarker(ctx, 330, 375, 1);
-  drawNumberMarker(ctx, 450, 90, 2);
-  drawNumberMarker(ctx, 375, 255, 3);
-
-  ctx.restore();
-}
-
-function renderCanvas(
-  canvas: HTMLCanvasElement | null,
-  strokes: DrawingPoint[][],
-  showDemo: boolean,
-) {
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-  drawGuide(ctx);
-
-  if (showDemo) {
-    letterAPaths.forEach((path) => {
-      drawStroke(ctx, getStrokePoints(path), "#ef7867");
-    });
-  }
-
-  strokes.forEach((stroke) => {
-    drawStroke(ctx, stroke);
-  });
-}
-
-function getCanvasPoint(
-  event: ReactPointerEvent<HTMLCanvasElement>,
-  canvas: HTMLCanvasElement,
-): DrawingPoint {
-  const rect = canvas.getBoundingClientRect();
-
-  return [
-    ((event.clientX - rect.left) / rect.width) * CANVAS_WIDTH,
-    ((event.clientY - rect.top) / rect.height) * CANVAS_HEIGHT,
-    event.pressure || 0.5,
-  ];
-}
-
-function calculateDistance(
-  point: DrawingPoint,
-  lineStart: Coordinate,
-  lineEnd: Coordinate,
-): number {
-  const [x, y] = point;
-  const [x1, y1] = lineStart;
-  const [x2, y2] = lineEnd;
-
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lengthSquared = dx * dx + dy * dy;
-
-  if (lengthSquared === 0) {
-    return Math.hypot(x - x1, y - y1);
-  }
-
-  const projection = Math.max(
-    0,
-    Math.min(
-      1,
-      ((x - x1) * dx + (y - y1) * dy) / lengthSquared,
-    ),
-  );
-
-  const nearestX = x1 + projection * dx;
-  const nearestY = y1 + projection * dy;
-
-  return Math.hypot(x - nearestX, y - nearestY);
-}
-
-
-
 export default function LetterDrawing({
   onComplete,
 }: LetterDrawingProps) {
@@ -251,14 +73,34 @@ export default function LetterDrawing({
   const [isComplete, setIsComplete] = useState(false);
 
   const redraw = useCallback(() => {
-    renderCanvas(canvasRef.current, strokesRef.current, showDemo);
+    renderCanvas(
+      canvasRef.current,
+      strokesRef.current,
+      showDemo,
+      letterAPaths,
+    );
   }, [showDemo]);
 
   useEffect(() => {
     redraw();
   }, [redraw]);
 
-  function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
+  function getCanvasPoint(
+    event: ReactPointerEvent<HTMLCanvasElement>,
+    canvas: HTMLCanvasElement,
+  ): DrawingPoint {
+    const rect = canvas.getBoundingClientRect();
+
+    return [
+      ((event.clientX - rect.left) / rect.width) * CANVAS_WIDTH,
+      ((event.clientY - rect.top) / rect.height) * CANVAS_HEIGHT,
+      event.pressure || 0.5,
+    ];
+  }
+
+  function handlePointerDown(
+    event: ReactPointerEvent<HTMLCanvasElement>,
+  ) {
     if (completedRef.current) return;
 
     event.preventDefault();
@@ -280,13 +122,16 @@ export default function LetterDrawing({
     redraw();
   }
 
-  function handlePointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
+  function handlePointerMove(
+    event: ReactPointerEvent<HTMLCanvasElement>,
+  ) {
     if (!isDrawingRef.current) return;
 
     event.preventDefault();
 
     const canvas = canvasRef.current;
-    const currentStroke = strokesRef.current[strokesRef.current.length - 1];
+    const currentStroke =
+      strokesRef.current[strokesRef.current.length - 1];
 
     if (!canvas || !currentStroke) return;
 
@@ -294,24 +139,24 @@ export default function LetterDrawing({
     redraw();
   }
 
-function handlePointerEnd() {
-  if (!isDrawingRef.current) return;
+  function handlePointerEnd() {
+    if (!isDrawingRef.current) return;
 
-  isDrawingRef.current = false;
-  setIsDrawing(false);
+    isDrawingRef.current = false;
+    setIsDrawing(false);
 
-  const success = validateDrawing(
-    strokesRef.current,
-    letterAPaths,
-  );
+    const success = validateDrawing(
+      strokesRef.current,
+      letterAPaths,
+    );
 
-  if (success && !completedRef.current) {
-    completedRef.current = true;
-    setIsComplete(true);
-    setHasAttempt(false);
-    onComplete?.();
-    return;
-  }
+    if (success && !completedRef.current) {
+      completedRef.current = true;
+      setIsComplete(true);
+      setHasAttempt(false);
+      onComplete?.();
+      return;
+    }
 
     // Só apresenta este feedback depois de a criança experimentar
     // os três percursos da letra.
