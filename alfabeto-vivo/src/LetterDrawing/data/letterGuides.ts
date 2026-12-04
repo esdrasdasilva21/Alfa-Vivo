@@ -525,4 +525,48 @@ U: {
     },
   ],
 },
+
+V: {
+  letter: "V",
+  uppercase: "V",
+  lowercase: "v",
+  instruction:
+    "Vamos desenhar a letra V! Começa no topo, desce até ao fundo e sobe pelo outro lado.",
+  paths: [
+    {
+      name: "Diagonal esquerda",
+      type: "line",
+      start: [300, 65],
+      end: [450, 390],
+    },
+    {
+      name: "Diagonal direita",
+      type: "line",
+      start: [450, 390],
+      end: [600, 65],
+    },
+  ],
+},
+
+X: {
+  letter: "X",
+  uppercase: "X",
+  lowercase: "x",
+  instruction:
+    "Vamos desenhar a letra X! Desenha uma diagonal e depois cruza-a com a outra.",
+  paths: [
+    {
+      name: "Diagonal descendente",
+      type: "line",
+      start: [300, 65],
+      end: [600, 390],
+    },
+    {
+      name: "Diagonal ascendente",
+      type: "line",
+      start: [600, 65],
+      end: [300, 390],
+    },
+  ],
+},
 };
