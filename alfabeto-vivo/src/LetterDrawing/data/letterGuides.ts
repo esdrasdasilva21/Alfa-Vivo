@@ -378,4 +378,28 @@ M: {
     },
   ],
 },
+P: {
+  letter: "P",
+  uppercase: "P",
+  lowercase: "p",
+  instruction:
+    "Vamos desenhar a letra P! Começa no topo, desce e depois desenha a curva superior.",
+  paths: [
+    {
+      name: "Traço vertical",
+      type: "line",
+      start: [300, 65],
+      end: [300, 390],
+    },
+    {
+      name: "Curva superior",
+      type: "cubic",
+      start: [300, 65],
+      controlPoint: [650, 65],
+      controlPoint2: [650, 225],
+      end: [300, 225],
+    },
+  ],
+},
+
 };
