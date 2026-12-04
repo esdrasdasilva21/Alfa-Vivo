@@ -8,7 +8,6 @@ import {
 } from "react";
 
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
 } from "motion/react";
@@ -22,6 +21,7 @@ import {
 import DrawingCanvas from "./components/DrawingCanvas";
 import DrawingActions from "./components/DrawingActions";
 import DrawingEncouragement from "./components/DrawingEncouragement";
+import DrawingHint from "./components/DrawingHint";
 
 import "./letter-drawing.css";
 
@@ -190,12 +190,6 @@ export default function LetterDrawing({
     ? false
     : { opacity: 0, y: 18 };
 
-  const hintKey = isComplete
-    ? "success-hint"
-    : hasAttempt
-      ? "attempt-hint"
-      : "drawing-hint";
-
   return (
     <section
       className={[
@@ -256,34 +250,12 @@ export default function LetterDrawing({
       </div>
 
       {/* Mensagem inferior */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={hintKey}
-          className="letter-drawing-hint"
-          initial={
-            shouldReduceMotion
-              ? false
-              : { opacity: 0, y: 8 }
-          }
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            duration: shouldReduceMotion ? 0 : 0.3,
-          }}
-          role="status"
-          aria-live="polite"
-        >
-          <span aria-hidden="true"></span>
-
-          {isComplete
-            ? "Conseguiste completar o percurso da letra A!"
-            : hasAttempt
-              ? "Podes recomeçar e tentar novamente. Cada tentativa é uma aprendizagem!"
-              : isDrawing
-                ? "Continua a seguir os percursos da letra."
-                : "Arrasta sobre a letra para experimentar o traçado."}
-        </motion.div>
-      </AnimatePresence>
+      <DrawingHint
+        isComplete={isComplete}
+        hasAttempt={hasAttempt}
+        isDrawing={isDrawing}
+        shouldReduceMotion={shouldReduceMotion}
+      />
     </section>
   );
 }
