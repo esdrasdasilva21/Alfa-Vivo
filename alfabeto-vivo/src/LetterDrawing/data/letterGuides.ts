@@ -171,4 +171,99 @@ export const letterGuides: Record<string, LetterGuide> = {
       },
     ],
   },
+
+  G: {
+    letter: "G",
+    uppercase: "G",
+    lowercase: "g",
+    instruction:
+      "Vamos desenhar a letra G! Segue a curva e depois completa o pequeno traço horizontal.",
+    paths: [
+      {
+        name: "Curva principal",
+        type: "cubic",
+        start: [620, 110],
+        controlPoint: [390, 10],
+        controlPoint2: [240, 150],
+        end: [300, 300],
+      },
+      {
+        name: "Continuação da curva",
+        type: "cubic",
+        start: [300, 300],
+        controlPoint: [350, 430],
+        controlPoint2: [530, 420],
+        end: [620, 320],
+      },
+      {
+        name: "Traço horizontal",
+        type: "line",
+        start: [470, 260],
+        end: [620, 260],
+      },
+      {
+        name: "Traço vertical",
+        type: "line",
+        start: [620, 260],
+        end: [620, 350],
+      },
+    ],
+  },
+
+  H: {
+    letter: "H",
+    uppercase: "H",
+    lowercase: "h",
+    instruction:
+      "Vamos desenhar a letra H! Faz os dois traços verticais e liga-os com um traço horizontal.",
+    paths: [
+      {
+        name: "Traço esquerdo",
+        type: "line",
+        start: [300, 65],
+        end: [300, 390],
+      },
+      {
+        name: "Traço direito",
+        type: "line",
+        start: [600, 65],
+        end: [600, 390],
+      },
+      {
+        name: "Traço do meio",
+        type: "line",
+        start: [300, 225],
+        end: [600, 225],
+      },
+    ],
+  },
+
+  I: {
+    letter: "I",
+    uppercase: "I",
+    lowercase: "i",
+    instruction:
+      "Vamos desenhar a letra I! Começa pelo traço superior, desce pelo meio e termina na base.",
+    paths: [
+      {
+        name: "Traço superior",
+        type: "line",
+        start: [330, 65],
+        end: [570, 65],
+      },
+      {
+        name: "Traço vertical",
+        type: "line",
+        start: [450, 65],
+        end: [450, 390],
+      },
+      {
+        name: "Traço inferior",
+        type: "line",
+        start: [330, 390],
+        end: [570, 390],
+      },
+    ],
+  },
+
 };
