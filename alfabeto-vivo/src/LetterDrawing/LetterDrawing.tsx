@@ -27,34 +27,18 @@ import "./letter-drawing.css";
 
 import type {
   DrawingPoint,
-  LetterPath,
+  LetterGuide,
 } from "./types/drawing.types";
 
 import { validateDrawing } from "./Utils/drawingValidation";
 
 type LetterDrawingProps = {
+  guide: LetterGuide;
   onComplete?: () => void;
 };
 
-const letterAPaths: LetterPath[] = [
-  {
-    name: "Diagonal esquerda",
-    start: [330, 360],
-    end: [450, 90],
-  },
-  {
-    name: "Diagonal direita",
-    start: [450, 90],
-    end: [570, 360],
-  },
-  {
-    name: "Traço horizontal",
-    start: [375, 255],
-    end: [525, 255],
-  },
-];
-
 export default function LetterDrawing({
+  guide,
   onComplete,
 }: LetterDrawingProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -76,13 +60,26 @@ export default function LetterDrawing({
       canvasRef.current,
       strokesRef.current,
       showDemo,
-      letterAPaths,
+      guide.paths,
     );
-  }, [showDemo]);
+  }, [showDemo, guide.paths]);
 
   useEffect(() => {
     redraw();
   }, [redraw]);
+
+  // Reinicia a atividade quando a letra selecionada muda.
+  useEffect(() => {
+    strokesRef.current = [];
+    isDrawingRef.current = false;
+    completedRef.current = false;
+
+    setHasDrawing(false);
+    setIsDrawing(false);
+    setHasAttempt(false);
+    setIsComplete(false);
+    setShowDemo(false);
+  }, [guide]);
 
   function getCanvasPoint(
     event: ReactPointerEvent<HTMLCanvasElement>,
@@ -146,7 +143,7 @@ export default function LetterDrawing({
 
     const success = validateDrawing(
       strokesRef.current,
-      letterAPaths,
+      guide.paths,
     );
 
     if (success && !completedRef.current) {
@@ -157,9 +154,7 @@ export default function LetterDrawing({
       return;
     }
 
-    // Só apresenta este feedback depois de a criança experimentar
-    // os três percursos da letra.
-    if (strokesRef.current.length >= letterAPaths.length) {
+    if (strokesRef.current.length >= guide.paths.length) {
       setHasAttempt(true);
     }
   }
@@ -209,8 +204,8 @@ export default function LetterDrawing({
         animate={{ opacity: 1, y: 0 }}
         transition={entranceTransition}
       >
-        <h2>Vamos desenhar o A!</h2>
-        <p>Começa no ponto 1 e segue o caminho.</p>
+        <h2>Vamos desenhar o {guide.uppercase}!</h2>
+        <p>{guide.instruction}</p>
       </motion.header>
 
       <div className="letter-drawing-layout">
