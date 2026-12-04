@@ -21,6 +21,7 @@ import {
 
 import { RotateCcw, Pencil } from "lucide-react";
 import DrawingCanvas from "./components/DrawingCanvas.tsx";
+import DrawingActions from "./components/DrawingActions";
 
 import "./letter-drawing.css";
 
