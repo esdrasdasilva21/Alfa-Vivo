@@ -1,9 +1,9 @@
-
 import {
   useCallback,
   useEffect,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import {
@@ -23,7 +23,20 @@ const PIU_IMAGE = "/images/mascots/piu.png";
 const CANVAS_WIDTH = 900;
 const CANVAS_HEIGHT = 460;
 
-const letterAPaths = [
+type Coordinate = [number, number];
+type DrawingPoint = [number, number, number];
+
+type LetterPath = {
+  name: string;
+  start: Coordinate;
+  end: Coordinate;
+};
+
+type LetterDrawingProps = {
+  onComplete?: () => void;
+};
+
+const letterAPaths: LetterPath[] = [
   {
     name: "Diagonal esquerda",
     start: [330, 360],
@@ -49,8 +62,8 @@ const FREEHAND_OPTIONS = {
   simulatePressure: true,
 };
 
-function getStrokePoints(path) {
-  const points = [];
+function getStrokePoints(path: LetterPath): DrawingPoint[] {
+  const points: DrawingPoint[] = [];
   const total = 45;
 
   for (let i = 0; i <= total; i += 1) {
@@ -66,12 +79,16 @@ function getStrokePoints(path) {
   return points;
 }
 
-function drawStroke(ctx, points, color = "#29434b") {
-  if (!points.length) return;
+function drawStroke(
+  ctx: CanvasRenderingContext2D,
+  points: DrawingPoint[],
+  color = "#29434b",
+) {
+  if (points.length === 0) return;
 
   const outline = getStroke(points, FREEHAND_OPTIONS);
 
-  if (!outline.length) return;
+  if (outline.length === 0) return;
 
   ctx.beginPath();
   ctx.moveTo(outline[0][0], outline[0][1]);
@@ -85,7 +102,12 @@ function drawStroke(ctx, points, color = "#29434b") {
   ctx.fill();
 }
 
-function drawNumberMarker(ctx, x, y, number) {
+function drawNumberMarker(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  number: number,
+) {
   ctx.beginPath();
   ctx.arc(x, y, 24, 0, Math.PI * 2);
   ctx.fillStyle = "#ffca45";
@@ -98,7 +120,7 @@ function drawNumberMarker(ctx, x, y, number) {
   ctx.fillText(String(number), x, y + 1);
 }
 
-function drawGuide(ctx) {
+function drawGuide(ctx: CanvasRenderingContext2D) {
   ctx.save();
 
   ctx.setLineDash([]);
@@ -142,10 +164,15 @@ function drawGuide(ctx) {
   ctx.restore();
 }
 
-function renderCanvas(canvas, strokes, showDemo) {
+function renderCanvas(
+  canvas: HTMLCanvasElement | null,
+  strokes: DrawingPoint[][],
+  showDemo: boolean,
+) {
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
   ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
@@ -162,7 +189,10 @@ function renderCanvas(canvas, strokes, showDemo) {
   });
 }
 
-function getCanvasPoint(event, canvas) {
+function getCanvasPoint(
+  event: ReactPointerEvent<HTMLCanvasElement>,
+  canvas: HTMLCanvasElement,
+): DrawingPoint {
   const rect = canvas.getBoundingClientRect();
 
   return [
@@ -172,7 +202,11 @@ function getCanvasPoint(event, canvas) {
   ];
 }
 
-function calculateDistance(point, lineStart, lineEnd) {
+function calculateDistance(
+  point: DrawingPoint,
+  lineStart: Coordinate,
+  lineEnd: Coordinate,
+): number {
   const [x, y] = point;
   const [x1, y1] = lineStart;
   const [x2, y2] = lineEnd;
@@ -189,8 +223,8 @@ function calculateDistance(point, lineStart, lineEnd) {
     0,
     Math.min(
       1,
-      ((x - x1) * dx + (y - y1) * dy) / lengthSquared
-    )
+      ((x - x1) * dx + (y - y1) * dy) / lengthSquared,
+    ),
   );
 
   const nearestX = x1 + projection * dx;
@@ -199,7 +233,7 @@ function calculateDistance(point, lineStart, lineEnd) {
   return Math.hypot(x - nearestX, y - nearestY);
 }
 
-function validateDrawing(strokes) {
+function validateDrawing(strokes: DrawingPoint[][]): boolean {
   const drawnPoints = strokes.flat();
 
   if (drawnPoints.length < 10) return false;
@@ -214,7 +248,7 @@ function validateDrawing(strokes) {
     for (let i = 0; i < totalSamples; i += 1) {
       const progress = i / (totalSamples - 1);
 
-      const sample = [
+      const sample: Coordinate = [
         path.start[0] + (path.end[0] - path.start[0]) * progress,
         path.start[1] + (path.end[1] - path.start[1]) * progress,
       ];
@@ -224,8 +258,8 @@ function validateDrawing(strokes) {
           calculateDistance(point, path.start, path.end) <= tolerance &&
           Math.hypot(
             point[0] - sample[0],
-            point[1] - sample[1]
-          ) <= tolerance
+            point[1] - sample[1],
+          ) <= tolerance,
       );
 
       if (isCovered) coveredSamples += 1;
@@ -235,16 +269,21 @@ function validateDrawing(strokes) {
   });
 }
 
-export default function LetterDrawing({ onComplete }) {
-  const canvasRef = useRef(null);
-  const strokesRef = useRef([]);
+export default function LetterDrawing({
+  onComplete,
+}: LetterDrawingProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const strokesRef = useRef<DrawingPoint[][]>([]);
   const isDrawingRef = useRef(false);
   const completedRef = useRef(false);
 
-  const shouldReduceMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const shouldReduceMotion = prefersReducedMotion ?? false;
 
   const [showDemo, setShowDemo] = useState(false);
   const [hasDrawing, setHasDrawing] = useState(false);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [hasAttempt, setHasAttempt] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
   const redraw = useCallback(() => {
@@ -255,7 +294,7 @@ export default function LetterDrawing({ onComplete }) {
     redraw();
   }, [redraw]);
 
-  function handlePointerDown(event) {
+  function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (completedRef.current) return;
 
     event.preventDefault();
@@ -266,6 +305,9 @@ export default function LetterDrawing({ onComplete }) {
     canvas.setPointerCapture(event.pointerId);
     isDrawingRef.current = true;
 
+    setIsDrawing(true);
+    setHasAttempt(false);
+
     strokesRef.current.push([
       getCanvasPoint(event, canvas),
     ]);
@@ -274,13 +316,13 @@ export default function LetterDrawing({ onComplete }) {
     redraw();
   }
 
-  function handlePointerMove(event) {
+  function handlePointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!isDrawingRef.current) return;
 
     event.preventDefault();
 
     const canvas = canvasRef.current;
-    const currentStroke = strokesRef.current.at(-1);
+    const currentStroke = strokesRef.current[strokesRef.current.length - 1];
 
     if (!canvas || !currentStroke) return;
 
@@ -292,13 +334,22 @@ export default function LetterDrawing({ onComplete }) {
     if (!isDrawingRef.current) return;
 
     isDrawingRef.current = false;
+    setIsDrawing(false);
 
     const success = validateDrawing(strokesRef.current);
 
     if (success && !completedRef.current) {
       completedRef.current = true;
       setIsComplete(true);
+      setHasAttempt(false);
       onComplete?.();
+      return;
+    }
+
+    // Só apresenta este feedback depois de a criança experimentar
+    // os três percursos da letra.
+    if (strokesRef.current.length >= letterAPaths.length) {
+      setHasAttempt(true);
     }
   }
 
@@ -308,6 +359,8 @@ export default function LetterDrawing({ onComplete }) {
     completedRef.current = false;
 
     setHasDrawing(false);
+    setIsDrawing(false);
+    setHasAttempt(false);
     setIsComplete(false);
 
     redraw();
@@ -319,7 +372,7 @@ export default function LetterDrawing({ onComplete }) {
 
   const entranceTransition = {
     duration: shouldReduceMotion ? 0 : 0.45,
-    ease: "easeOut",
+    ease: "easeOut" as const,
   };
 
   const entranceInitial = shouldReduceMotion
@@ -330,25 +383,42 @@ export default function LetterDrawing({ onComplete }) {
     ? undefined
     : { scale: 0.96 };
 
-  return (
-    <section className="letter-drawing">
+  const messageKey = isComplete
+    ? "complete"
+    : hasAttempt
+      ? "attempt"
+      : "encouragement";
 
+  const hintKey = isComplete
+    ? "success-hint"
+    : hasAttempt
+      ? "attempt-hint"
+      : "drawing-hint";
+
+  return (
+    <section
+      className={[
+        "letter-drawing",
+        hasDrawing && "has-drawing",
+        isDrawing && "is-drawing",
+        hasAttempt && "has-attempt",
+        isComplete && "is-complete",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {/* Título e instruções */}
       <motion.header
-  className="letter-drawing-heading"
-  initial={{ opacity: 0, y: 100 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{
-    duration: 2,
-    ease: "easeOut",
-  }}
+        className="letter-drawing-heading"
+        initial={entranceInitial}
+        animate={{ opacity: 1, y: 0 }}
+        transition={entranceTransition}
       >
         <h2>Vamos desenhar o A!</h2>
         <p>Começa no ponto 1 e segue o caminho.</p>
       </motion.header>
 
       <div className="letter-drawing-layout">
-
         {/* Área principal de desenho */}
         <motion.div
           className="letter-drawing-main"
@@ -389,7 +459,7 @@ export default function LetterDrawing({ onComplete }) {
               onClick={handleClear}
               whileTap={buttonTap}
             >
-              <RotateCcw size={17} />
+              <RotateCcw size={17} aria-hidden="true" />
               Recomeçar
             </motion.button>
 
@@ -402,7 +472,7 @@ export default function LetterDrawing({ onComplete }) {
               aria-pressed={showDemo}
               whileTap={buttonTap}
             >
-              <Pencil size={17} />
+              <Pencil size={17} aria-hidden="true" />
               {showDemo ? "Esconder exemplo" : "Ver como se faz"}
             </motion.button>
           </motion.div>
@@ -437,10 +507,10 @@ export default function LetterDrawing({ onComplete }) {
             />
           </div>
 
-          {/* Transição da mensagem */}
+          {/* Mensagem dinâmica */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={isComplete ? "complete" : "encouragement"}
+              key={messageKey}
               className="letter-drawing-message"
               initial={
                 shouldReduceMotion
@@ -456,17 +526,27 @@ export default function LetterDrawing({ onComplete }) {
               transition={{
                 duration: shouldReduceMotion ? 0 : 0.3,
               }}
+              role="status"
+              aria-live="polite"
             >
               <h3>
                 {isComplete
                   ? "Muito bem! Conseguiste!"
-                  : "Devagarinho também se chega lá."}
+                  : hasAttempt
+                    ? "Boa tentativa! Vamos experimentar outra vez?"
+                    : isDrawing
+                      ? "Muito bem! Continua!"
+                      : "Devagarinho também se chega lá."}
               </h3>
 
               <p>
                 {isComplete
                   ? "A letra A está completa. Excelente trabalho!"
-                  : "Não precisa de ficar perfeito. O importante é experimentar!"}
+                  : hasAttempt
+                    ? "Segue os caminhos numerados e tenta acompanhar os traços."
+                    : isDrawing
+                      ? "Segue o caminho com calma. Estás a aprender!"
+                      : "Não precisa de ficar perfeito. O importante é experimentar!"}
               </p>
             </motion.div>
           </AnimatePresence>
@@ -476,7 +556,7 @@ export default function LetterDrawing({ onComplete }) {
       {/* Mensagem inferior */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={isComplete ? "success-hint" : "drawing-hint"}
+          key={hintKey}
           className="letter-drawing-hint"
           initial={
             shouldReduceMotion
@@ -488,15 +568,20 @@ export default function LetterDrawing({ onComplete }) {
           transition={{
             duration: shouldReduceMotion ? 0 : 0.3,
           }}
+          role="status"
+          aria-live="polite"
         >
-          <span></span>
+          <span aria-hidden="true"></span>
 
           {isComplete
             ? "Conseguiste completar o percurso da letra A!"
-            : "Arrasta sobre a letra para experimentar o traçado."}
+            : hasAttempt
+              ? "Podes recomeçar e tentar novamente. Cada tentativa é uma aprendizagem!"
+              : isDrawing
+                ? "Continua a seguir os percursos da letra."
+                : "Arrasta sobre a letra para experimentar o traçado."}
         </motion.div>
       </AnimatePresence>
-
     </section>
   );
 }
