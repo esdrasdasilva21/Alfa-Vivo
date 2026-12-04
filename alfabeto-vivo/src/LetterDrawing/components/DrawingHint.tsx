@@ -5,6 +5,7 @@ import {
 } from "motion/react";
 
 type DrawingHintProps = {
+  letter: string;
   isComplete: boolean;
   hasAttempt: boolean;
   isDrawing: boolean;
@@ -12,6 +13,7 @@ type DrawingHintProps = {
 };
 
 export default function DrawingHint({
+  letter,
   isComplete,
   hasAttempt,
   isDrawing,
@@ -44,7 +46,7 @@ export default function DrawingHint({
         <span aria-hidden="true"></span>
 
         {isComplete
-          ? "Conseguiste completar o percurso da letra A!"
+          ? `Conseguiste completar o percurso da letra ${letter}!`
           : hasAttempt
             ? "Podes recomeçar e tentar novamente. Cada tentativa é uma aprendizagem!"
             : isDrawing
