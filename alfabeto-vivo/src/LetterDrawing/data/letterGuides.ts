@@ -461,4 +461,68 @@ R: {
     },
   ],
 },
+S: {
+  letter: "S",
+  uppercase: "S",
+  lowercase: "s",
+  instruction:
+    "Vamos desenhar a letra S! Começa na parte superior e acompanha a curva até chegares à base.",
+  paths: [
+    {
+      name: "Curva superior",
+      type: "cubic",
+      start: [620, 100],
+      controlPoint: [450, 10],
+      controlPoint2: [270, 80],
+      end: [320, 200],
+    },
+    {
+      name: "Curva inferior",
+      type: "cubic",
+      start: [320, 200],
+      controlPoint: [370, 330],
+      controlPoint2: [550, 450],
+      end: [620, 350],
+    },
+  ],
+},
+T: {
+  letter: "T",
+  uppercase: "T",
+  lowercase: "t",
+  instruction:
+    "Vamos desenhar a letra T! Primeiro desenha o traço superior e depois desce pelo centro.",
+  paths: [
+    {
+      name: "Traço superior",
+      type: "line",
+      start: [280, 65],
+      end: [620, 65],
+    },
+    {
+      name: "Traço vertical",
+      type: "line",
+      start: [450, 65],
+      end: [450, 390],
+    },
+  ],
+},
+
+U: {
+  letter: "U",
+  uppercase: "U",
+  lowercase: "u",
+  instruction:
+    "Vamos desenhar a letra U! Começa no topo, desce pela esquerda, contorna a base e sobe pelo outro lado.",
+  paths: [
+    {
+      name: "Curva inferior",
+      type: "cubic",
+      start: [300, 65],
+      controlPoint: [300, 450],
+      controlPoint2: [600, 450],
+      end: [600, 65],
+    },
+  ],
+},
 };
