@@ -37,7 +37,12 @@ export default function LetterCelebration({
 
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(title);
+    const utterance = new SpeechSynthesisUtterance(
+      isLastLetter
+        ? "Conseguiste! Descobriste todas as letras!"
+        : title
+    );
+
     utterance.lang = "pt-PT";
     utterance.rate = 0.85;
 
@@ -46,15 +51,20 @@ export default function LetterCelebration({
     return () => {
       window.speechSynthesis.cancel();
     };
-  }, [title]);
+  }, [title, isLastLetter]);
 
   return (
-    <section className="play celebrate" aria-live="polite">
+    <section
+      className="play celebrate"
+      aria-live="polite"
+    >
       <span className="celebrate__tag">
-        {isLastLetter ? "Alfabeto completo!" : "Uma nova descoberta!"}
+        {isLastLetter
+          ? "Alfabeto completo!"
+          : "Uma nova descoberta!"}
       </span>
 
-      <header className="letter-page-heading">
+      <header className="letter-page-heading celebrate__heading">
         <h1>
           {isLastLetter
             ? "Conseguiste! Descobriste todas as letras!"
@@ -64,11 +74,21 @@ export default function LetterCelebration({
         <p>{subtitle}</p>
       </header>
 
-      <div className="celebrate__hero" aria-hidden="true">
-        <span className="celebrate__spark celebrate__spark--one">✦</span>
-        <span className="celebrate__spark celebrate__spark--two">✦</span>
+      <div
+        className="celebrate__hero"
+        aria-hidden="true"
+      >
+        <span className="celebrate__spark celebrate__spark--one">
+          ✦
+        </span>
 
-        <span className="celebrate__letter">{data.uppercase}</span>
+        <span className="celebrate__spark celebrate__spark--two">
+          ✦
+        </span>
+
+        <span className="celebrate__letter">
+          {data.uppercase}
+        </span>
 
         <img
           className="celebrate__piu"
@@ -84,7 +104,7 @@ export default function LetterCelebration({
         {data.uppercase} · {badge}
       </span>
 
-      <div className="play__actions">
+      <div className="play__actions celebrate__actions">
         <button
           type="button"
           className="play__btn"
@@ -109,7 +129,9 @@ export default function LetterCelebration({
               : onNext
           }
         >
-          {isLastLetter ? "Concluir alfabeto" : "Próxima letra →"}
+          {isLastLetter
+            ? "Concluir alfabeto"
+            : "Próxima letra →"}
         </button>
       </div>
 

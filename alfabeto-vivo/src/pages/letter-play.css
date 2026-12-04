@@ -513,4 +513,43 @@ a.play__btn {
     animation: none !important;
     transition: none !important;
   }
+
+/* Melhorias da celebração */
+
+.celebrate__tag {
+  animation: play-fade-in .45s ease-out both;
 }
+
+.celebrate__heading {
+  animation: play-fade-in .55s .1s ease-out both;
+}
+
+.celebrate__hero {
+  animation: celebrate-rise .65s .15s ease-out both;
+}
+
+.celebrate__badge {
+  animation: play-pop .45s .35s ease-out both;
+}
+
+.celebrate__actions {
+  animation: play-fade-in .5s .45s ease-out both;
+}
+
+.celebrate__note {
+  animation: play-fade-in .5s .55s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebrate__tag,
+  .celebrate__heading,
+  .celebrate__hero,
+  .celebrate__badge,
+  .celebrate__actions,
+  .celebrate__note {
+    animation: none;
+  }
+}
+
+}
+
