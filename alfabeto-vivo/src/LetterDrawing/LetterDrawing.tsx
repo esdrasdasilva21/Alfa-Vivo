@@ -141,12 +141,12 @@ export default function LetterDrawing({
     isDrawingRef.current = false;
     setIsDrawing(false);
 
-    const success = validateDrawing(
+    const result = validateDrawing(
       strokesRef.current,
-      guide.paths,
+      letterAPaths,
     );
 
-    if (success && !completedRef.current) {
+    if (result.valid && !completedRef.current) {
       completedRef.current = true;
       setIsComplete(true);
       setHasAttempt(false);
@@ -220,6 +220,7 @@ export default function LetterDrawing({
           }}
         >
           <DrawingCanvas
+            letter={guide.uppercase}
             canvasRef={canvasRef}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}

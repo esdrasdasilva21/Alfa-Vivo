@@ -1,14 +1,14 @@
-
 import type {
   Coordinate,
   DrawingPoint,
   LetterPath,
 } from "../types/drawing.types";
 
-/**
- * Calcula a posição de um ponto ao longo do percurso.
- * Utiliza a mesma geometria do canvasRenderer.
- */
+export const DEFAULT_TOLERANCE = 24;
+export const DEFAULT_REQUIRED_COVERAGE = 0.7;
+export const DEFAULT_TOTAL_SAMPLES = 45;
+export const MIN_POINTS_PER_STROKE = 3;
+
 function getPathPoint(
   path: LetterPath,
   progress: number,
@@ -71,9 +71,6 @@ function getPathPoint(
   ];
 }
 
-/**
- * Calcula a distância entre dois pontos.
- */
 function calculateDistance(
   pointA: Coordinate,
   pointB: Coordinate,
@@ -84,10 +81,6 @@ function calculateDistance(
   );
 }
 
-/**
- * Verifica se um ponto desenhado está suficientemente
- * próximo de uma amostra do percurso esperado.
- */
 function isPointCovered(
   sample: Coordinate,
   drawnPoints: DrawingPoint[],
@@ -95,49 +88,87 @@ function isPointCovered(
 ): boolean {
   return drawnPoints.some((point) => {
     return (
-      calculateDistance(point, sample) <= tolerance
+      calculateDistance([point[0], point[1]], sample) <= tolerance
     );
   });
 }
 
-/**
- * Valida se a criança acompanhou os percursos da letra.
- */
+export interface ValidationOptions {
+  tolerance?: number;
+  requiredCoverage?: number;
+  totalSamples?: number;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  coveragePerPath: Record<string, number>;
+  coveredPaths: string[];
+  missedPaths: string[];
+}
+
 export function validateDrawing(
   strokes: DrawingPoint[][],
   paths: LetterPath[],
-): boolean {
-  const drawnPoints = strokes.flat();
+  options: ValidationOptions = {},
+): ValidationResult {
+  const {
+    tolerance = DEFAULT_TOLERANCE,
+    requiredCoverage = DEFAULT_REQUIRED_COVERAGE,
+    totalSamples = DEFAULT_TOTAL_SAMPLES,
+  } = options;
 
-  if (drawnPoints.length < 10 || paths.length === 0) {
-    return false;
+  const coveragePerPath: Record<string, number> = {};
+  const coveredPaths: string[] = [];
+  const missedPaths: string[] = [];
+
+  if (paths.length === 0 || strokes.length === 0) {
+    return {
+      valid: false,
+      coveragePerPath,
+      coveredPaths,
+      missedPaths: paths.map((path) => path.name),
+    };
   }
 
-  const tolerance = 32;
-  const requiredCoverage = 0.55;
-  const totalSamples = 45;
+  for (const path of paths) {
+    let bestCoverage = 0;
 
-  return paths.every((path) => {
-    let coveredSamples = 0;
+    for (const stroke of strokes) {
+      if (stroke.length < MIN_POINTS_PER_STROKE) {
+        continue;
+      }
 
-    for (let i = 0; i < totalSamples; i += 1) {
-      const progress = i / (totalSamples - 1);
+      let coveredSamples = 0;
 
-      const sample = getPathPoint(path, progress);
+      for (let i = 0; i < totalSamples; i += 1) {
+        const progress = i / (totalSamples - 1);
+        const sample = getPathPoint(path, progress);
 
-      const isCovered = isPointCovered(
-        sample,
-        drawnPoints,
-        tolerance,
-      );
+        if (isPointCovered(sample, stroke, tolerance)) {
+          coveredSamples += 1;
+        }
+      }
 
-      if (isCovered) {
-        coveredSamples += 1;
+      const coverage = coveredSamples / totalSamples;
+
+      if (coverage > bestCoverage) {
+        bestCoverage = coverage;
       }
     }
 
-    const coverage = coveredSamples / totalSamples;
+    coveragePerPath[path.name] = bestCoverage;
 
-    return coverage >= requiredCoverage;
-  });
+    if (bestCoverage >= requiredCoverage) {
+      coveredPaths.push(path.name);
+    } else {
+      missedPaths.push(path.name);
+    }
+  }
+
+  return {
+    valid: missedPaths.length === 0,
+    coveragePerPath,
+    coveredPaths,
+    missedPaths,
+  };
 }

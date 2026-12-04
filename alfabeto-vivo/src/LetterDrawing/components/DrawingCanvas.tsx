@@ -10,6 +10,7 @@ import {
 } from "../Utils/canvasRenderer";
 
 type DrawingCanvasProps = {
+  letter: string;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   onPointerDown: (
     event: ReactPointerEvent<HTMLCanvasElement>,
@@ -22,6 +23,7 @@ type DrawingCanvasProps = {
 };
 
 export default function DrawingCanvas({
+  letter,
   canvasRef,
   onPointerDown,
   onPointerMove,
@@ -35,7 +37,7 @@ export default function DrawingCanvas({
         className="letter-drawing-canvas"
         width={CANVAS_WIDTH}
         height={CANVAS_HEIGHT}
-        aria-label="Área para desenhar a letra A seguindo os três percursos numerados"
+        aria-label={`Área para desenhar a letra ${letter}, seguindo os percursos numerados`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
