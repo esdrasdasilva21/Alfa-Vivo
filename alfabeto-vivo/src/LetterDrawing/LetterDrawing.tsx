@@ -23,15 +23,13 @@ const PIU_IMAGE = "/images/mascots/piu.png";
 const CANVAS_WIDTH = 900;
 const CANVAS_HEIGHT = 460;
 
-type Coordinate = [number, number];
-type DrawingPoint = [number, number, number];
+import type {
+  Coordinate,
+  DrawingPoint,
+  LetterPath,
+} from "./types/drawing.types";
 
-type LetterPath = {
-  name: string;
-  start: Coordinate;
-  end: Coordinate;
-};
-
+import { validateDrawing } from "./Utils/drawingValidation";
 type LetterDrawingProps = {
   onComplete?: () => void;
 };
@@ -233,41 +231,7 @@ function calculateDistance(
   return Math.hypot(x - nearestX, y - nearestY);
 }
 
-function validateDrawing(strokes: DrawingPoint[][]): boolean {
-  const drawnPoints = strokes.flat();
 
-  if (drawnPoints.length < 10) return false;
-
-  const tolerance = 32;
-  const requiredCoverage = 0.55;
-
-  return letterAPaths.every((path) => {
-    let coveredSamples = 0;
-    const totalSamples = 35;
-
-    for (let i = 0; i < totalSamples; i += 1) {
-      const progress = i / (totalSamples - 1);
-
-      const sample: Coordinate = [
-        path.start[0] + (path.end[0] - path.start[0]) * progress,
-        path.start[1] + (path.end[1] - path.start[1]) * progress,
-      ];
-
-      const isCovered = drawnPoints.some(
-        (point) =>
-          calculateDistance(point, path.start, path.end) <= tolerance &&
-          Math.hypot(
-            point[0] - sample[0],
-            point[1] - sample[1],
-          ) <= tolerance,
-      );
-
-      if (isCovered) coveredSamples += 1;
-    }
-
-    return coveredSamples / totalSamples >= requiredCoverage;
-  });
-}
 
 export default function LetterDrawing({
   onComplete,
@@ -330,21 +294,24 @@ export default function LetterDrawing({
     redraw();
   }
 
-  function handlePointerEnd() {
-    if (!isDrawingRef.current) return;
+function handlePointerEnd() {
+  if (!isDrawingRef.current) return;
 
-    isDrawingRef.current = false;
-    setIsDrawing(false);
+  isDrawingRef.current = false;
+  setIsDrawing(false);
 
-    const success = validateDrawing(strokesRef.current);
+  const success = validateDrawing(
+    strokesRef.current,
+    letterAPaths,
+  );
 
-    if (success && !completedRef.current) {
-      completedRef.current = true;
-      setIsComplete(true);
-      setHasAttempt(false);
-      onComplete?.();
-      return;
-    }
+  if (success && !completedRef.current) {
+    completedRef.current = true;
+    setIsComplete(true);
+    setHasAttempt(false);
+    onComplete?.();
+    return;
+  }
 
     // Só apresenta este feedback depois de a criança experimentar
     // os três percursos da letra.
