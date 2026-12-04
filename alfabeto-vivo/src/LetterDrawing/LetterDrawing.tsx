@@ -20,6 +20,7 @@ import {
 } from "./Utils/canvasRenderer";
 
 import { RotateCcw, Pencil } from "lucide-react";
+import DrawingCanvas from "./components/DrawingCanvas.tsx";
 
 import "./letter-drawing.css";
 
@@ -241,20 +242,13 @@ export default function LetterDrawing({
             delay: shouldReduceMotion ? 0 : 0.12,
           }}
         >
-          <div className="letter-drawing-board">
-            <canvas
-              ref={canvasRef}
-              className="letter-drawing-canvas"
-              width={CANVAS_WIDTH}
-              height={CANVAS_HEIGHT}
-              aria-label="Área para desenhar a letra A seguindo os três percursos numerados"
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerEnd}
-              onPointerCancel={handlePointerEnd}
-            />
-          </div>
-
+                <DrawingCanvas
+          canvasRef={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+                />
           {/* Botões de interação */}
           <motion.div
             className="letter-drawing-actions"
