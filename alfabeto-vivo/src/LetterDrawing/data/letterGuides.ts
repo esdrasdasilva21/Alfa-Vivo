@@ -401,5 +401,35 @@ P: {
     },
   ],
 },
-
+Q: {
+  letter: "Q",
+  uppercase: "Q",
+  lowercase: "q",
+  instruction:
+    "Vamos desenhar a letra Q! Primeiro desenha a curva redonda e depois acrescenta a pequena diagonal.",
+  paths: [
+    {
+      name: "Curva superior e direita",
+      type: "cubic",
+      start: [450, 65],
+      controlPoint: [650, 65],
+      controlPoint2: [650, 390],
+      end: [450, 390],
+    },
+    {
+      name: "Curva inferior e esquerda",
+      type: "cubic",
+      start: [450, 390],
+      controlPoint: [250, 390],
+      controlPoint2: [250, 65],
+      end: [450, 65],
+    },
+    {
+      name: "Traço diagonal",
+      type: "line",
+      start: [490, 300],
+      end: [640, 420],
+    },
+  ],
+},
 };
