@@ -2,6 +2,7 @@
 import { getStroke } from "perfect-freehand";
 
 import type {
+  Coordinate,
   DrawingPoint,
   LetterPath,
 } from "../types/drawing.types";
@@ -17,18 +18,83 @@ const FREEHAND_OPTIONS = {
   simulatePressure: true,
 };
 
+const GUIDE_COLOR = "#e4e7dd";
+const GUIDE_LINE_COLOR = "#aab8aa";
+const NUMBER_COLOR = "#ffca45";
+const TEXT_COLOR = "#29434b";
+const DEMO_COLOR = "#ef7867";
+
+function getPathPoint(
+  path: LetterPath,
+  progress: number,
+): Coordinate {
+  const [x, y] = path.start;
+  const [endX, endY] = path.end;
+
+  if (path.type === "quadratic") {
+    const control = path.controlPoint;
+
+    if (!control) {
+      return [
+        x + (endX - x) * progress,
+        y + (endY - y) * progress,
+      ];
+    }
+
+    const inverse = 1 - progress;
+
+    return [
+      inverse * inverse * x +
+        2 * inverse * progress * control[0] +
+        progress * progress * endX,
+
+      inverse * inverse * y +
+        2 * inverse * progress * control[1] +
+        progress * progress * endY,
+    ];
+  }
+
+  if (path.type === "cubic") {
+    const control1 = path.controlPoint;
+    const control2 = path.controlPoint2;
+
+    if (!control1 || !control2) {
+      return [
+        x + (endX - x) * progress,
+        y + (endY - y) * progress,
+      ];
+    }
+
+    const inverse = 1 - progress;
+
+    return [
+      inverse ** 3 * x +
+        3 * inverse ** 2 * progress * control1[0] +
+        3 * inverse * progress ** 2 * control2[0] +
+        progress ** 3 * endX,
+
+      inverse ** 3 * y +
+        3 * inverse ** 2 * progress * control1[1] +
+        3 * inverse * progress ** 2 * control2[1] +
+        progress ** 3 * endY,
+    ];
+  }
+
+  return [
+    x + (endX - x) * progress,
+    y + (endY - y) * progress,
+  ];
+}
+
 function getStrokePoints(path: LetterPath): DrawingPoint[] {
   const points: DrawingPoint[] = [];
-  const total = 45;
+  const total = 60;
 
   for (let i = 0; i <= total; i += 1) {
     const progress = i / total;
+    const [x, y] = getPathPoint(path, progress);
 
-    points.push([
-      path.start[0] + (path.end[0] - path.start[0]) * progress,
-      path.start[1] + (path.end[1] - path.start[1]) * progress,
-      0.5,
-    ]);
+    points.push([x, y, 0.5]);
   }
 
   return points;
@@ -37,7 +103,7 @@ function getStrokePoints(path: LetterPath): DrawingPoint[] {
 function drawStroke(
   ctx: CanvasRenderingContext2D,
   points: DrawingPoint[],
-  color = "#29434b",
+  color = TEXT_COLOR,
 ): void {
   if (points.length === 0) return;
 
@@ -65,14 +131,69 @@ function drawNumberMarker(
 ): void {
   ctx.beginPath();
   ctx.arc(x, y, 24, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffca45";
+  ctx.fillStyle = NUMBER_COLOR;
   ctx.fill();
 
-  ctx.fillStyle = "#29434b";
+  ctx.fillStyle = TEXT_COLOR;
   ctx.font = "bold 22px Nunito, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(String(number), x, y + 1);
+}
+
+function drawHorizontalGuides(
+  ctx: CanvasRenderingContext2D,
+): void {
+  [120, 255, 400].forEach((y) => {
+    ctx.beginPath();
+    ctx.moveTo(45, y);
+    ctx.lineTo(855, y);
+
+    ctx.strokeStyle = "#e7e9e3";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+}
+
+function drawPathGuide(
+  ctx: CanvasRenderingContext2D,
+  path: LetterPath,
+): void {
+  const points = getStrokePoints(path);
+
+  if (points.length === 0) return;
+
+  ctx.beginPath();
+
+  points.forEach(([x, y], index) => {
+    if (index === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  });
+
+  ctx.strokeStyle = GUIDE_COLOR;
+  ctx.lineWidth = 24;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.setLineDash([2, 13]);
+  ctx.stroke();
+
+  ctx.beginPath();
+
+  points.forEach(([x, y], index) => {
+    if (index === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  });
+
+  ctx.strokeStyle = GUIDE_LINE_COLOR;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 10]);
+  ctx.stroke();
 }
 
 function drawGuide(
@@ -83,41 +204,19 @@ function drawGuide(
 
   ctx.setLineDash([]);
 
-  [120, 255, 400].forEach((y) => {
-    ctx.beginPath();
-    ctx.moveTo(45, y);
-    ctx.lineTo(855, y);
-    ctx.strokeStyle = "#e7e9e3";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+  drawHorizontalGuides(ctx);
+
+  paths.forEach((path, index) => {
+    drawPathGuide(ctx, path);
+
+    // O número identifica o ponto inicial de cada percurso.
+    drawNumberMarker(
+      ctx,
+      path.start[0],
+      path.start[1],
+      index + 1,
+    );
   });
-
-  paths.forEach((path) => {
-    ctx.beginPath();
-    ctx.moveTo(...path.start);
-    ctx.lineTo(...path.end);
-
-    ctx.strokeStyle = "#e4e7dd";
-    ctx.lineWidth = 24;
-    ctx.lineCap = "round";
-    ctx.setLineDash([2, 13]);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(...path.start);
-    ctx.lineTo(...path.end);
-
-    ctx.strokeStyle = "#aab8aa";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 10]);
-    ctx.stroke();
-  });
-
-  ctx.setLineDash([]);
-
-  drawNumberMarker(ctx, 330, 375, 1);
-  drawNumberMarker(ctx, 450, 90, 2);
-  drawNumberMarker(ctx, 375, 255, 3);
 
   ctx.restore();
 }
@@ -139,7 +238,11 @@ export function renderCanvas(
 
   if (showDemo) {
     paths.forEach((path) => {
-      drawStroke(ctx, getStrokePoints(path), "#ef7867");
+      drawStroke(
+        ctx,
+        getStrokePoints(path),
+        DEMO_COLOR,
+      );
     });
   }
 
