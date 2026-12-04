@@ -1,7 +1,8 @@
+
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useNavigate } from "react-router";
 import { ArrowLeft, Volume2, Check } from "lucide-react";
-import LetterPlay from "./LetterPlay";
+import LetterPlay from "../pages/LetterPlay";
 import LetterDrawing from "../components/letter/LetterDrawing";
 import "./letter-page.css";
 
@@ -54,17 +55,43 @@ const letterData = {
   z: { uppercase: "Z", lowercase: "z", word: "zebra", image: "🦓" },
 };
 
+const alphabet = "abcdefghijklmnopqrstuvwxyz";
+
 export default function LetterPage() {
   const { letter } = useParams();
+  const navigate = useNavigate();
 
   const currentLetter = (letter || "a").toLowerCase();
   const data = letterData[currentLetter];
+
+  const currentLetterIndex = alphabet.indexOf(currentLetter);
+  const isLastLetter = currentLetter === "z";
 
   // "discover" | "draw" | "play"
   const [currentPhase, setCurrentPhase] = useState("discover");
   const [drawingCompleted, setDrawingCompleted] = useState(false);
 
   const canDraw = currentLetter === "a";
+
+  // Recomeçar a aventura da letra atual
+  function handleRepeatAdventure() {
+    setDrawingCompleted(false);
+    setCurrentPhase("discover");
+  }
+
+  // Avançar para a próxima letra
+  function handleNextLetter() {
+    if (currentLetterIndex < 0 || isLastLetter) return;
+
+    const nextLetter = alphabet[currentLetterIndex + 1];
+
+    navigate(`/letras/${nextLetter}`);
+  }
+
+  // Terminar o percurso do alfabeto
+  function handleCompleteAlphabet() {
+    navigate("/letras");
+  }
 
   function handleListen() {
     if (!data) return;
@@ -252,11 +279,15 @@ export default function LetterPage() {
             key={currentLetter}
             data={data}
             onBack={() => setCurrentPhase(canDraw ? "draw" : "discover")}
+            onRepeatAdventure={handleRepeatAdventure}
+            onNextLetter={handleNextLetter}
+            onCompleteAlphabet={handleCompleteAlphabet}
+            isLastLetter={isLastLetter}
           />
         )}
 
         <footer className="letter-page-footer">
-          <p> Ao teu ritmo, uma descoberta de cada vez.</p>
+          <p>✦ Ao teu ritmo, uma descoberta de cada vez.</p>
 
           <span>3–5 anos · Português</span>
         </footer>
