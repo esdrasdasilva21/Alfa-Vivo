@@ -1,5 +1,17 @@
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "motion/react";
+
 import { getStroke } from "perfect-freehand";
 import { RotateCcw, Pencil } from "lucide-react";
 
@@ -89,7 +101,6 @@ function drawNumberMarker(ctx, x, y, number) {
 function drawGuide(ctx) {
   ctx.save();
 
-  // Linhas horizontais de orientação.
   ctx.setLineDash([]);
 
   [120, 255, 400].forEach((y) => {
@@ -101,7 +112,6 @@ function drawGuide(ctx) {
     ctx.stroke();
   });
 
-  // Percursos pontilhados da letra A.
   letterAPaths.forEach((path) => {
     ctx.beginPath();
     ctx.moveTo(...path.start);
@@ -125,7 +135,6 @@ function drawGuide(ctx) {
 
   ctx.setLineDash([]);
 
-  // Números que indicam a sequência do percurso.
   drawNumberMarker(ctx, 330, 375, 1);
   drawNumberMarker(ctx, 450, 90, 2);
   drawNumberMarker(ctx, 375, 255, 3);
@@ -142,14 +151,12 @@ function renderCanvas(canvas, strokes, showDemo) {
 
   drawGuide(ctx);
 
-  // Demonstração visual do percurso completo.
   if (showDemo) {
     letterAPaths.forEach((path) => {
       drawStroke(ctx, getStrokePoints(path), "#ef7867");
     });
   }
 
-  // Desenho realizado pela criança.
   strokes.forEach((stroke) => {
     drawStroke(ctx, stroke);
   });
@@ -215,8 +222,10 @@ function validateDrawing(strokes) {
       const isCovered = drawnPoints.some(
         (point) =>
           calculateDistance(point, path.start, path.end) <= tolerance &&
-          Math.hypot(point[0] - sample[0], point[1] - sample[1]) <=
-            tolerance
+          Math.hypot(
+            point[0] - sample[0],
+            point[1] - sample[1]
+          ) <= tolerance
       );
 
       if (isCovered) coveredSamples += 1;
@@ -231,6 +240,8 @@ export default function LetterDrawing({ onComplete }) {
   const strokesRef = useRef([]);
   const isDrawingRef = useRef(false);
   const completedRef = useRef(false);
+
+  const shouldReduceMotion = useReducedMotion();
 
   const [showDemo, setShowDemo] = useState(false);
   const [hasDrawing, setHasDrawing] = useState(false);
@@ -306,15 +317,45 @@ export default function LetterDrawing({ onComplete }) {
     setShowDemo((previous) => !previous);
   }
 
+  const entranceTransition = {
+    duration: shouldReduceMotion ? 0 : 0.45,
+    ease: "easeOut",
+  };
+
+  const entranceInitial = shouldReduceMotion
+    ? false
+    : { opacity: 0, y: 18 };
+
+  const buttonTap = shouldReduceMotion
+    ? undefined
+    : { scale: 0.96 };
+
   return (
     <section className="letter-drawing">
-      <header className="letter-drawing-heading">
+
+      {/* Título e instruções */}
+      <motion.header
+        className="letter-drawing-heading"
+        initial={entranceInitial}
+        animate={{ opacity: 1, y: 0 }}
+        transition={entranceTransition}
+      >
         <h2>Vamos desenhar o A!</h2>
         <p>Começa no ponto 1 e segue o caminho.</p>
-      </header>
+      </motion.header>
 
       <div className="letter-drawing-layout">
-        <div className="letter-drawing-main">
+
+        {/* Área principal de desenho */}
+        <motion.div
+          className="letter-drawing-main"
+          initial={entranceInitial}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            ...entranceTransition,
+            delay: shouldReduceMotion ? 0 : 0.12,
+          }}
+        >
           <div className="letter-drawing-board">
             <canvas
               ref={canvasRef}
@@ -329,62 +370,130 @@ export default function LetterDrawing({ onComplete }) {
             />
           </div>
 
-          <div className="letter-drawing-actions">
-            <button
+          {/* Botões de interação */}
+          <motion.div
+            className="letter-drawing-actions"
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.4,
+              delay: shouldReduceMotion ? 0 : 0.2,
+            }}
+          >
+            <motion.button
               type="button"
               className="letter-drawing-clear"
               onClick={handleClear}
+              whileTap={buttonTap}
             >
               <RotateCcw size={17} />
               Recomeçar
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               className={`letter-drawing-demo ${
                 showDemo ? "is-active" : ""
               }`}
               onClick={handleShowDemo}
               aria-pressed={showDemo}
+              whileTap={buttonTap}
             >
               <Pencil size={17} />
               {showDemo ? "Esconder exemplo" : "Ver como se faz"}
-            </button>
-          </div>
-        </div>
+            </motion.button>
+          </motion.div>
+        </motion.div>
 
-        <aside className="letter-drawing-encouragement">
+        {/* Mascote e mensagem de incentivo */}
+        <motion.aside
+          className="letter-drawing-encouragement"
+          initial={entranceInitial}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            ...entranceTransition,
+            delay: shouldReduceMotion ? 0 : 0.2,
+          }}
+        >
           <div className="letter-drawing-mascot">
             <span className="letter-drawing-big-letter">A</span>
 
-            <img
+            <motion.img
               src={PIU_IMAGE}
               alt="Piu, a mascote do Alfabeto Vivo"
+              animate={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: [0, -6, 0] }
+              }
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
             />
           </div>
 
-          <div className="letter-drawing-message">
-            <h3>
-              {isComplete
-                ? "Muito bem! Conseguiste!"
-                : "Devagarinho também se chega lá."}
-            </h3>
+          {/* Transição da mensagem */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={isComplete ? "complete" : "encouragement"}
+              className="letter-drawing-message"
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, y: 10 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -8 }
+              }
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.3,
+              }}
+            >
+              <h3>
+                {isComplete
+                  ? "Muito bem! Conseguiste!"
+                  : "Devagarinho também se chega lá."}
+              </h3>
 
-            <p>
-              {isComplete
-                ? "A letra A está completa. Excelente trabalho!"
-                : "Não precisa de ficar perfeito. O importante é experimentar!"}
-            </p>
-          </div>
-        </aside>
+              <p>
+                {isComplete
+                  ? "A letra A está completa. Excelente trabalho!"
+                  : "Não precisa de ficar perfeito. O importante é experimentar!"}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </motion.aside>
       </div>
 
-      <div className="letter-drawing-hint">
-        <span></span>
-        {isComplete
-          ? "Conseguiste completar o percurso da letra A!"
-          : "Arrasta sobre a letra para experimentar o traçado."}
-      </div>
+      {/* Mensagem inferior */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={isComplete ? "success-hint" : "drawing-hint"}
+          className="letter-drawing-hint"
+          initial={
+            shouldReduceMotion
+              ? false
+              : { opacity: 0, y: 8 }
+          }
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.3,
+          }}
+        >
+          <span></span>
+
+          {isComplete
+            ? "Conseguiste completar o percurso da letra A!"
+            : "Arrasta sobre a letra para experimentar o traçado."}
+        </motion.div>
+      </AnimatePresence>
+
     </section>
   );
 }
