@@ -2,6 +2,12 @@
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import { ArrowLeft, Volume2, Check } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "motion/react";
+
 import LetterPlay from "../pages/LetterPlay";
 import LetterDrawing from "../components/letter/LetterDrawing";
 import "./letter-page.css";
@@ -60,6 +66,7 @@ const alphabet = "abcdefghijklmnopqrstuvwxyz";
 export default function LetterPage() {
   const { letter } = useParams();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const currentLetter = (letter || "a").toLowerCase();
   const data = letterData[currentLetter];
@@ -67,11 +74,29 @@ export default function LetterPage() {
   const currentLetterIndex = alphabet.indexOf(currentLetter);
   const isLastLetter = currentLetter === "z";
 
-  // "discover" | "draw" | "play"
   const [currentPhase, setCurrentPhase] = useState("discover");
   const [drawingCompleted, setDrawingCompleted] = useState(false);
 
   const canDraw = currentLetter === "a";
+
+  // Configuração das transições entre etapas
+  const phaseTransition = {
+    duration: shouldReduceMotion ? 0 : 0.35,
+    ease: "easeInOut",
+  };
+
+  const phaseInitial = shouldReduceMotion
+    ? false
+    : { opacity: 0, y: 16 };
+
+  const phaseAnimate = {
+    opacity: 1,
+    y: 0,
+  };
+
+  const phaseExit = shouldReduceMotion
+    ? { opacity: 0 }
+    : { opacity: 0, y: -12 };
 
   // Recomeçar a aventura da letra atual
   function handleRepeatAdventure() {
@@ -139,19 +164,20 @@ export default function LetterPage() {
 
         {/* Navegação entre etapas */}
         <nav className="letter-steps" aria-label="Etapas de aprendizagem">
-          <button
+          <motion.button
             type="button"
             className={`letter-step ${
               currentPhase === "discover" ? "is-current" : ""
             }`}
             onClick={() => setCurrentPhase("discover")}
             aria-current={currentPhase === "discover" ? "step" : undefined}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
           >
             <span className="letter-step-number">1</span>
             <span>Descobrir</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
             className={`letter-step ${
               currentPhase === "draw" ? "is-current" : ""
@@ -159,132 +185,182 @@ export default function LetterPage() {
             onClick={() => canDraw && setCurrentPhase("draw")}
             disabled={!canDraw}
             aria-current={currentPhase === "draw" ? "step" : undefined}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
           >
             <span className="letter-step-number">
               {drawingCompleted ? <Check size={15} /> : "2"}
             </span>
             <span>Desenhar</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
             className={`letter-step ${
               currentPhase === "play" ? "is-current" : ""
             }`}
             onClick={() => setCurrentPhase("play")}
             aria-current={currentPhase === "play" ? "step" : undefined}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
           >
             <span className="letter-step-number">3</span>
             <span>Brincar</span>
-          </button>
+          </motion.button>
         </nav>
 
-        {/* Conteúdo da etapa Descobrir */}
-        {currentPhase === "discover" && (
-          <>
-            <header className="letter-page-heading">
-              <h1>
-                {data.uppercase} de {data.word}!
-              </h1>
+        {/* Transições entre as etapas */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${currentLetter}-${currentPhase}`}
+            initial={phaseInitial}
+            animate={phaseAnimate}
+            exit={phaseExit}
+            transition={phaseTransition}
+          >
+            {/* Etapa Descobrir */}
+            {currentPhase === "discover" && (
+              <>
+                <header className="letter-page-heading">
+                  <h1>
+                    {data.uppercase} de {data.word}!
+                  </h1>
 
-              <p>Olha para a letra. Depois, ouve o seu nome.</p>
-            </header>
+                  <p>Olha para a letra. Depois, ouve o seu nome.</p>
+                </header>
 
-            <section className="letter-discovery">
-              <div className="letter-alphabet-card">
-                <div className="letter-alphabet-characters">
-                  <span>{data.uppercase}</span>
-                  <span>{data.lowercase}</span>
+                <section className="letter-discovery">
+                  <motion.div
+                    className="letter-alphabet-card"
+                    initial={shouldReduceMotion ? false : { scale: 0.94, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.4,
+                      delay: shouldReduceMotion ? 0 : 0.08,
+                      ease: "easeOut",
+                    }}
+                  >
+                    <div className="letter-alphabet-characters">
+                      <span>{data.uppercase}</span>
+                      <span>{data.lowercase}</span>
+                    </div>
+
+                    <div className="letter-alphabet-labels">
+                      <span>MAIÚSCULA</span>
+                      <span>MINÚSCULA</span>
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    className="letter-word-card"
+                    initial={shouldReduceMotion ? false : { scale: 0.94, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.4,
+                      delay: shouldReduceMotion ? 0 : 0.16,
+                      ease: "easeOut",
+                    }}
+                  >
+                    <span className="letter-word-badge">
+                      {data.uppercase}
+                    </span>
+
+                    <div className="letter-word-illustration">
+                      {data.image.startsWith("/") ? (
+                        <img
+                          src={data.image}
+                          alt={`Ilustração de ${data.word}`}
+                        />
+                      ) : (
+                        <span>{data.image}</span>
+                      )}
+                    </div>
+
+                    <h2>
+                      {data.word.charAt(0).toUpperCase() +
+                        data.word.slice(1)}
+                    </h2>
+                  </motion.div>
+                </section>
+
+                <div className="letter-discovery-actions">
+                  <motion.button
+                    type="button"
+                    className="letter-listen-button"
+                    onClick={handleListen}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  >
+                    <Volume2 size={20} />
+                    Ouvir a letra
+                  </motion.button>
+
+                  <motion.button
+                    type="button"
+                    className="letter-next-button"
+                    onClick={() => canDraw && setCurrentPhase("draw")}
+                    disabled={!canDraw}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  >
+                    Vamos desenhar
+                  </motion.button>
                 </div>
-
-                <div className="letter-alphabet-labels">
-                  <span>MAIÚSCULA</span>
-                  <span>MINÚSCULA</span>
-                </div>
-              </div>
-
-              <div className="letter-word-card">
-                <span className="letter-word-badge">{data.uppercase}</span>
-
-                <div className="letter-word-illustration">
-                  {data.image.startsWith("/") ? (
-                    <img
-                      src={data.image}
-                      alt={`Ilustração de ${data.word}`}
-                    />
-                  ) : (
-                    <span>{data.image}</span>
-                  )}
-                </div>
-
-                <h2>
-                  {data.word.charAt(0).toUpperCase() + data.word.slice(1)}
-                </h2>
-              </div>
-            </section>
-
-            <div className="letter-discovery-actions">
-              <button
-                type="button"
-                className="letter-listen-button"
-                onClick={handleListen}
-              >
-                <Volume2 size={20} />
-                Ouvir a letra
-              </button>
-
-              <button
-                type="button"
-                className="letter-next-button"
-                onClick={() => canDraw && setCurrentPhase("draw")}
-                disabled={!canDraw}
-              >
-                Vamos desenhar
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* Conteúdo da etapa Desenhar */}
-        {currentPhase === "draw" && canDraw && (
-          <>
-            <header className="letter-page-heading">
-              <h1>Agora é a tua vez!</h1>
-
-              <p>
-                Vamos desenhar a letra {data.uppercase} de {data.word}.
-              </p>
-            </header>
-
-            <LetterDrawing
-              key={currentLetter}
-              onComplete={() => setDrawingCompleted(true)}
-            />
-
-            {drawingCompleted && (
-              <button
-                type="button"
-                className="letter-next-button"
-                onClick={() => setCurrentPhase("play")}
-              >
-                Vamos brincar
-              </button>
+              </>
             )}
-          </>
-        )}
 
-        {/* Conteúdo da etapa Brincar */}
-        {currentPhase === "play" && (
-          <LetterPlay
-            key={currentLetter}
-            data={data}
-            onBack={() => setCurrentPhase(canDraw ? "draw" : "discover")}
-            onRepeatAdventure={handleRepeatAdventure}
-            onNextLetter={handleNextLetter}
-            onCompleteAlphabet={handleCompleteAlphabet}
-            isLastLetter={isLastLetter}
-          />
-        )}
+            {/* Etapa Desenhar */}
+            {currentPhase === "draw" && canDraw && (
+              <>
+                <header className="letter-page-heading">
+                  <h1>Agora é a tua vez!</h1>
+
+                  <p>
+                    Vamos desenhar a letra {data.uppercase} de {data.word}.
+                  </p>
+                </header>
+
+                <LetterDrawing
+                  key={currentLetter}
+                  onComplete={() => setDrawingCompleted(true)}
+                />
+
+                <AnimatePresence>
+                  {drawingCompleted && (
+                    <motion.div
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={phaseTransition}
+                    >
+                      <motion.button
+                        type="button"
+                        className="letter-next-button"
+                        onClick={() => setCurrentPhase("play")}
+                        whileTap={
+                          shouldReduceMotion ? undefined : { scale: 0.96 }
+                        }
+                      >
+                        Vamos brincar
+                      </motion.button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+
+            {/* Etapa Brincar */}
+            {currentPhase === "play" && (
+              <LetterPlay
+                key={currentLetter}
+                data={data}
+                onBack={() =>
+                  setCurrentPhase(canDraw ? "draw" : "discover")
+                }
+                onRepeatAdventure={handleRepeatAdventure}
+                onNextLetter={handleNextLetter}
+                onCompleteAlphabet={handleCompleteAlphabet}
+                isLastLetter={isLastLetter}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         <footer className="letter-page-footer">
           <p>✦ Ao teu ritmo, uma descoberta de cada vez.</p>
