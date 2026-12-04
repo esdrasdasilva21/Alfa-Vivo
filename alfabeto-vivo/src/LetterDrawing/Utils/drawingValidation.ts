@@ -5,42 +5,104 @@ import type {
   LetterPath,
 } from "../types/drawing.types";
 
-function calculateDistance(
-  point: DrawingPoint,
-  lineStart: Coordinate,
-  lineEnd: Coordinate,
-): number {
-  const [x, y] = point;
-  const [x1, y1] = lineStart;
-  const [x2, y2] = lineEnd;
+/**
+ * Calcula a posição de um ponto ao longo do percurso.
+ * Utiliza a mesma geometria do canvasRenderer.
+ */
+function getPathPoint(
+  path: LetterPath,
+  progress: number,
+): Coordinate {
+  const [x, y] = path.start;
+  const [endX, endY] = path.end;
 
-  const dx = x2 - x1;
-  const dy = y2 - y1;
+  if (path.type === "quadratic") {
+    const control = path.controlPoint;
 
-  const lengthSquared = dx * dx + dy * dy;
+    if (!control) {
+      return [
+        x + (endX - x) * progress,
+        y + (endY - y) * progress,
+      ];
+    }
 
-  if (lengthSquared === 0) {
-    return Math.hypot(x - x1, y - y1);
+    const inverse = 1 - progress;
+
+    return [
+      inverse ** 2 * x +
+        2 * inverse * progress * control[0] +
+        progress ** 2 * endX,
+
+      inverse ** 2 * y +
+        2 * inverse * progress * control[1] +
+        progress ** 2 * endY,
+    ];
   }
 
-  const projection = Math.max(
-    0,
-    Math.min(
-      1,
-      ((x - x1) * dx + (y - y1) * dy) /
-        lengthSquared,
-    ),
-  );
+  if (path.type === "cubic") {
+    const control1 = path.controlPoint;
+    const control2 = path.controlPoint2;
 
-  const nearestX = x1 + projection * dx;
-  const nearestY = y1 + projection * dy;
+    if (!control1 || !control2) {
+      return [
+        x + (endX - x) * progress,
+        y + (endY - y) * progress,
+      ];
+    }
 
+    const inverse = 1 - progress;
+
+    return [
+      inverse ** 3 * x +
+        3 * inverse ** 2 * progress * control1[0] +
+        3 * inverse * progress ** 2 * control2[0] +
+        progress ** 3 * endX,
+
+      inverse ** 3 * y +
+        3 * inverse ** 2 * progress * control1[1] +
+        3 * inverse * progress ** 2 * control2[1] +
+        progress ** 3 * endY,
+    ];
+  }
+
+  return [
+    x + (endX - x) * progress,
+    y + (endY - y) * progress,
+  ];
+}
+
+/**
+ * Calcula a distância entre dois pontos.
+ */
+function calculateDistance(
+  pointA: Coordinate,
+  pointB: Coordinate,
+): number {
   return Math.hypot(
-    x - nearestX,
-    y - nearestY,
+    pointA[0] - pointB[0],
+    pointA[1] - pointB[1],
   );
 }
 
+/**
+ * Verifica se um ponto desenhado está suficientemente
+ * próximo de uma amostra do percurso esperado.
+ */
+function isPointCovered(
+  sample: Coordinate,
+  drawnPoints: DrawingPoint[],
+  tolerance: number,
+): boolean {
+  return drawnPoints.some((point) => {
+    return (
+      calculateDistance(point, sample) <= tolerance
+    );
+  });
+}
+
+/**
+ * Valida se a criança acompanhou os percursos da letra.
+ */
 export function validateDrawing(
   strokes: DrawingPoint[][],
   paths: LetterPath[],
@@ -53,33 +115,20 @@ export function validateDrawing(
 
   const tolerance = 32;
   const requiredCoverage = 0.55;
+  const totalSamples = 45;
 
   return paths.every((path) => {
     let coveredSamples = 0;
-    const totalSamples = 35;
 
     for (let i = 0; i < totalSamples; i += 1) {
       const progress = i / (totalSamples - 1);
 
-      const sample: Coordinate = [
-        path.start[0] +
-          (path.end[0] - path.start[0]) * progress,
+      const sample = getPathPoint(path, progress);
 
-        path.start[1] +
-          (path.end[1] - path.start[1]) * progress,
-      ];
-
-      const isCovered = drawnPoints.some(
-        (point) =>
-          calculateDistance(
-            point,
-            path.start,
-            path.end,
-          ) <= tolerance &&
-          Math.hypot(
-            point[0] - sample[0],
-            point[1] - sample[1],
-          ) <= tolerance,
+      const isCovered = isPointCovered(
+        sample,
+        drawnPoints,
+        tolerance,
       );
 
       if (isCovered) {
@@ -87,8 +136,8 @@ export function validateDrawing(
       }
     }
 
-    return (
-      coveredSamples / totalSamples >= requiredCoverage
-    );
+    const coverage = coveredSamples / totalSamples;
+
+    return coverage >= requiredCoverage;
   });
 }
