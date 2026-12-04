@@ -1,7 +1,21 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
 import { Link } from "react-router";
 import { Volume2 } from "lucide-react";
+
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "motion/react";
+
 import LetterCelebration from "./LetterCelebration";
 import "./letter-play.css";
 
@@ -20,7 +34,10 @@ type LetterPlayProps = {
   isLastLetter: boolean;
   gardenPath?: string;
   onBack?: () => void;
-  onFinish?: (result: { total: number; firstTryHits: number }) => void;
+  onFinish?: (result: {
+    total: number;
+    firstTryHits: number;
+  }) => void;
 };
 
 const TOTAL_ROUNDS = 3;
@@ -83,6 +100,8 @@ export default function LetterPlay({
   onBack,
   onFinish,
 }: LetterPlayProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   const [session, setSession] = useState(0);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -93,22 +112,28 @@ export default function LetterPlay({
 
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  // Gera três rondas com opções diferentes.
   const rounds = useMemo(() => {
-    const others = shuffle(ALPHABET.filter((l) => l !== data.uppercase));
+    const others = shuffle(
+      ALPHABET.filter((letter) => letter !== data.uppercase)
+    );
 
     return Array.from({ length: TOTAL_ROUNDS }, (_, i) =>
-      shuffle([data.uppercase, others[i * 2], others[i * 2 + 1]])
+      shuffle([
+        data.uppercase,
+        others[i * 2],
+        others[i * 2 + 1],
+      ])
     );
   }, [data.uppercase, session]);
 
   const options = rounds[index];
 
   const listen = useCallback(() => {
-    speak(`${data.uppercase}. Onde está a letra ${data.uppercase}?`);
+    speak(
+      `${data.uppercase}. Onde está a letra ${data.uppercase}?`
+    );
   }, [data.uppercase]);
 
-  // Lê a pergunta ao entrar e a cada nova ronda.
   useEffect(() => {
     listen();
 
@@ -117,7 +142,6 @@ export default function LetterPlay({
     };
   }, [listen, index, session]);
 
-  // Move o foco para o botão da próxima ronda.
   useEffect(() => {
     if (solved) nextRef.current?.focus();
   }, [solved]);
@@ -144,7 +168,12 @@ export default function LetterPlay({
   function next() {
     if (index + 1 >= TOTAL_ROUNDS) {
       setFinished(true);
-      onFinish?.({ total: TOTAL_ROUNDS, firstTryHits });
+
+      onFinish?.({
+        total: TOTAL_ROUNDS,
+        firstTryHits,
+      });
+
       return;
     }
 
@@ -164,50 +193,18 @@ export default function LetterPlay({
     setFinished(false);
   }
 
-  // Celebração: dois ou três acertos à primeira.
-  if (finished && firstTryHits >= MIN_HITS_TO_CELEBRATE) {
-    return (
-      <LetterCelebration
-        data={data}
-        drawn={drawn}
-        gardenPath={gardenPath}
-        onRepeat={onRepeatAdventure ?? restart}
-        onNext={onNextLetter}
-        onCompleteAlphabet={onCompleteAlphabet}
-        isLastLetter={isLastLetter}
-      />
-    );
-  }
+  const enterInitial = shouldReduceMotion
+    ? false
+    : { opacity: 0, y: 18 };
 
-  // Resultado final: menos de dois acertos à primeira.
-  if (finished) {
-    return (
-      <section className="play" aria-live="polite">
-        <header className="letter-page-heading">
-          <h1>Que bela brincadeira!</h1>
+  const enterTransition = {
+    duration: shouldReduceMotion ? 0 : 0.4,
+    ease: "easeOut" as const,
+  };
 
-          <p>
-            Encontraste a letra {data.uppercase} à primeira {firstTryHits} de{" "}
-            {TOTAL_ROUNDS} vezes.
-          </p>
-        </header>
-
-        <div className="play__actions">
-          <button
-            type="button"
-            className="play__btn play__btn--primary"
-            onClick={restart}
-          >
-            Brincar outra vez
-          </button>
-
-          <Link to="/letras" className="play__btn">
-            Ver outras letras
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  const tapEffect = shouldReduceMotion
+    ? undefined
+    : { scale: 0.96 };
 
   const status = solved
     ? `Muito bem! ${data.uppercase} de ${data.word}.`
@@ -215,14 +212,96 @@ export default function LetterPlay({
       ? "Quase! Tenta outra vez, sem pressa."
       : "Não há problema em experimentar. Vamos aprender juntos.";
 
+  // Resultado final: celebração.
+  if (finished && firstTryHits >= MIN_HITS_TO_CELEBRATE) {
+    return (
+      <motion.div
+       initial={{ opacity: 0, y: 100, scale: 0.8 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -60, scale: 0.9 }}
+        transition={{
+          duration: 1.5,
+          ease: "easeOut",
+        }}
+      >
+        <LetterCelebration
+          data={data}
+          drawn={drawn}
+          gardenPath={gardenPath}
+          onRepeat={onRepeatAdventure ?? restart}
+          onNext={onNextLetter}
+          onCompleteAlphabet={onCompleteAlphabet}
+          isLastLetter={isLastLetter}
+        />
+      </motion.div>
+    );
+  }
+
+  // Resultado final: menos de dois acertos à primeira.
+  if (finished) {
+    return (
+      <motion.section
+        className="play"
+        aria-live="polite"
+        initial={enterInitial}
+        animate={{ opacity: 1, y: 0 }}
+        transition={enterTransition}
+      >
+        <header className="letter-page-heading">
+          <h1>Que bela brincadeira!</h1>
+
+          <p>
+            Encontraste a letra {data.uppercase} à primeira{" "}
+            {firstTryHits} de {TOTAL_ROUNDS} vezes.
+          </p>
+        </header>
+
+        <motion.div
+          className="play__actions"
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.4,
+            delay: shouldReduceMotion ? 0 : 0.15,
+          }}
+        >
+          <motion.button
+            type="button"
+            className="play__btn play__btn--primary"
+            onClick={restart}
+            whileTap={tapEffect}
+          >
+            Brincar outra vez
+          </motion.button>
+
+          <Link to="/letras" className="play__btn">
+            Ver outras letras
+          </Link>
+        </motion.div>
+      </motion.section>
+    );
+  }
+
   return (
-    <section className="play">
+    <motion.section
+      className="play"
+      initial={enterInitial}
+      animate={{ opacity: 1, y: 0 }}
+      transition={enterTransition}
+    >
       {/* Cabeçalho */}
-      <header className="letter-page-heading">
+      <motion.header
+        className="letter-page-heading"
+        initial={enterInitial}
+        animate={{ opacity: 1, y: 0 }}
+        transition={enterTransition}
+      >
         <h1>Vamos brincar com a letra {data.uppercase}!</h1>
 
-        <p>Encontra a letra correta e diverte-te a aprender.</p>
-      </header>
+        <p>
+          Encontra a letra correta e diverte-te a aprender.
+        </p>
+      </motion.header>
 
       {/* Progresso */}
       <div
@@ -231,88 +310,225 @@ export default function LetterPlay({
         aria-label={`Ronda ${index + 1} de ${TOTAL_ROUNDS}`}
       >
         {rounds.map((_, i) => (
-          <span
+          <motion.span
             key={i}
             className={
               "play__dot" +
               (i < index || (i === index && solved) ? " is-done" : "") +
               (i === index ? " is-current" : "")
             }
+            animate={
+              shouldReduceMotion
+                ? undefined
+                : {
+                    scale: i === index ? 1.15 : 1,
+                  }
+            }
+            transition={{ duration: 0.2 }}
           />
         ))}
       </div>
 
       {/* Instrução */}
-      <div className="play__prompt">
-        <div className="play__prompt-main">
-          {solved && data.image && <Picture image={data.image} />}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`${session}-${index}-${solved ? "solved" : "question"}`}
+          className="play__prompt"
+          initial={
+            shouldReduceMotion
+              ? false
+              : { opacity: 0, y: 12 }
+          }
+          animate={{ opacity: 1, y: 0 }}
+          exit={
+            shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: -10 }
+          }
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.3,
+          }}
+        >
+          <div className="play__prompt-main">
+            {solved && data.image && (
+              <Picture image={data.image} />
+            )}
 
-          <p>
-            {solved
-              ? `${data.uppercase} de ${data.word}!`
-              : `Onde está a letra ${data.uppercase}?`}
-          </p>
-        </div>
+            <p>
+              {solved
+                ? `${data.uppercase} de ${data.word}!`
+                : `Onde está a letra ${data.uppercase}?`}
+            </p>
+          </div>
 
-        <button type="button" className="play__listen" onClick={listen}>
-          <Volume2 size={18} />
-          Ouvir a letra
-        </button>
-      </div>
+          <motion.button
+            type="button"
+            className="play__listen"
+            onClick={listen}
+            whileTap={tapEffect}
+          >
+            <Volume2 size={18} />
+            Ouvir a letra
+          </motion.button>
+        </motion.div>
+      </AnimatePresence>
 
-      {/* Cartões */}
-      <div className="play__cards">
-        {options.map((letter) => {
-          const isRight = solved && letter === data.uppercase;
+      {/* Cartões das letras */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={`${session}-${index}`}
+          className="play__cards"
+          initial={
+            shouldReduceMotion
+              ? false
+              : { opacity: 0, y: 16 }
+          }
+          animate={{ opacity: 1, y: 0 }}
+          exit={
+            shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: -12 }
+          }
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.35,
+          }}
+        >
+          {options.map((letter, i) => {
+            const isRight =
+              solved && letter === data.uppercase;
 
-          const isWrong =
-            picked === letter && letter !== data.uppercase && !solved;
+            const isWrong =
+              picked === letter &&
+              letter !== data.uppercase &&
+              !solved;
 
-          return (
-            <button
-              key={letter}
-              type="button"
-              className={
-                "play__card" +
-                (isRight ? " is-right" : "") +
-                (isWrong ? " is-wrong" : "")
-              }
-              onClick={() => choose(letter)}
-              disabled={solved && !isRight}
-              aria-label={`Escolher a letra ${letter}`}
-            >
-              <span className="play__letter" aria-hidden="true">
-                {letter}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+            return (
+              <motion.button
+                key={letter}
+                type="button"
+                className={
+                  "play__card" +
+                  (isRight ? " is-right" : "") +
+                  (isWrong ? " is-wrong" : "")
+                }
+                onClick={() => choose(letter)}
+                disabled={solved && !isRight}
+                aria-label={`Escolher a letra ${letter}`}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : { opacity: 0, scale: 0.9 }
+                }
+                animate={
+                  isWrong && !shouldReduceMotion
+                    ? {
+                        opacity: 1,
+                        scale: 1,
+                        x: [0, -7, 7, -5, 5, 0],
+                      }
+                    : {
+                        opacity: 1,
+                        scale: isRight && !shouldReduceMotion ? 1.06 : 1,
+                        x: 0,
+                      }
+                }
+                transition={{
+                  duration: isWrong ? 0.35 : 0.3,
+                  delay: shouldReduceMotion ? 0 : i * 0.07,
+                }}
+                whileHover={
+                  shouldReduceMotion || solved
+                    ? undefined
+                    : { y: -5, scale: 1.03 }
+                }
+                whileTap={
+                  shouldReduceMotion || solved
+                    ? undefined
+                    : { scale: 0.94 }
+                }
+              >
+                <span className="play__letter" aria-hidden="true">
+                  {letter}
+                </span>
+              </motion.button>
+            );
+          })}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Feedback */}
-      <p className="play__status" role="status" aria-live="polite">
-        {status}
-      </p>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.p
+          key={`${solved}-${mistakes}`}
+          className="play__status"
+          role="status"
+          aria-live="polite"
+          initial={
+            shouldReduceMotion
+              ? false
+              : { opacity: 0, y: 8 }
+          }
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.25,
+          }}
+        >
+          {status}
+        </motion.p>
+      </AnimatePresence>
 
       {/* Navegação */}
-      <div className="play__actions">
+      <motion.div
+        className="play__actions"
+        initial={
+          shouldReduceMotion
+            ? false
+            : { opacity: 0, y: 10 }
+        }
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.35,
+          delay: shouldReduceMotion ? 0 : 0.1,
+        }}
+      >
         {onBack && (
-          <button type="button" className="play__btn" onClick={onBack}>
+          <motion.button
+            type="button"
+            className="play__btn"
+            onClick={onBack}
+            whileTap={tapEffect}
+          >
             Voltar
-          </button>
+          </motion.button>
         )}
 
-        {solved && (
-          <button
-            ref={nextRef}
-            type="button"
-            className="play__btn play__btn--primary"
-            onClick={next}
-          >
-            {index + 1 >= TOTAL_ROUNDS ? "Ver resultado" : "Próxima ronda"}
-          </button>
-        )}
-      </div>
-    </section>
+        <AnimatePresence>
+          {solved && (
+            <motion.button
+              ref={nextRef}
+              type="button"
+              className="play__btn play__btn--primary"
+              onClick={next}
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, scale: 0.9, y: 8 }
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.3,
+              }}
+              whileTap={tapEffect}
+            >
+              {index + 1 >= TOTAL_ROUNDS
+                ? "Ver resultado"
+                : "Próxima ronda"}
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </motion.section>
   );
 }
