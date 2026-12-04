@@ -21,11 +21,9 @@ import {
 
 import DrawingCanvas from "./components/DrawingCanvas";
 import DrawingActions from "./components/DrawingActions";
+import DrawingEncouragement from "./components/DrawingEncouragement";
 
 import "./letter-drawing.css";
-
-// Imagem da mascote Piu.
-const PIU_IMAGE = "/images/mascots/piu.png";
 
 import type {
   DrawingPoint,
@@ -192,12 +190,6 @@ export default function LetterDrawing({
     ? false
     : { opacity: 0, y: 18 };
 
-  const messageKey = isComplete
-    ? "complete"
-    : hasAttempt
-      ? "attempt"
-      : "encouragement";
-
   const hintKey = isComplete
     ? "success-hint"
     : hasAttempt
@@ -255,78 +247,12 @@ export default function LetterDrawing({
         </motion.div>
 
         {/* Mascote e mensagem de incentivo */}
-        <motion.aside
-          className="letter-drawing-encouragement"
-          initial={entranceInitial}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            ...entranceTransition,
-            delay: shouldReduceMotion ? 0 : 0.2,
-          }}
-        >
-          <div className="letter-drawing-mascot">
-            <span className="letter-drawing-big-letter">A</span>
-
-            <motion.img
-              src={PIU_IMAGE}
-              alt="Piu, a mascote do Alfabeto Vivo"
-              animate={
-                shouldReduceMotion
-                  ? undefined
-                  : { y: [0, -6, 0] }
-              }
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
-          </div>
-
-          {/* Mensagem dinâmica */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={messageKey}
-              className="letter-drawing-message"
-              initial={
-                shouldReduceMotion
-                  ? false
-                  : { opacity: 0, y: 10 }
-              }
-              animate={{ opacity: 1, y: 0 }}
-              exit={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: -8 }
-              }
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.3,
-              }}
-              role="status"
-              aria-live="polite"
-            >
-              <h3>
-                {isComplete
-                  ? "Muito bem! Conseguiste!"
-                  : hasAttempt
-                    ? "Boa tentativa! Vamos experimentar outra vez?"
-                    : isDrawing
-                      ? "Muito bem! Continua!"
-                      : "Devagarinho também se chega lá."}
-              </h3>
-
-              <p>
-                {isComplete
-                  ? "A letra A está completa. Excelente trabalho!"
-                  : hasAttempt
-                    ? "Segue os caminhos numerados e tenta acompanhar os traços."
-                    : isDrawing
-                      ? "Segue o caminho com calma. Estás a aprender!"
-                      : "Não precisa de ficar perfeito. O importante é experimentar!"}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-        </motion.aside>
+        <DrawingEncouragement
+          isComplete={isComplete}
+          hasAttempt={hasAttempt}
+          isDrawing={isDrawing}
+          shouldReduceMotion={shouldReduceMotion}
+        />
       </div>
 
       {/* Mensagem inferior */}
