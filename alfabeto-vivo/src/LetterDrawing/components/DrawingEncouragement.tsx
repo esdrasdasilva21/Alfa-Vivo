@@ -5,6 +5,7 @@ import {
 } from "motion/react";
 
 type DrawingEncouragementProps = {
+  letter: string;
   isComplete: boolean;
   hasAttempt: boolean;
   isDrawing: boolean;
@@ -14,6 +15,7 @@ type DrawingEncouragementProps = {
 const PIU_IMAGE = "/images/mascots/piu.png";
 
 export default function DrawingEncouragement({
+  letter,
   isComplete,
   hasAttempt,
   isDrawing,
@@ -41,7 +43,9 @@ export default function DrawingEncouragement({
       }}
     >
       <div className="letter-drawing-mascot">
-        <span className="letter-drawing-big-letter">A</span>
+        <span className="letter-drawing-big-letter">
+          {letter}
+        </span>
 
         <motion.img
           src={PIU_IMAGE}
@@ -92,7 +96,7 @@ export default function DrawingEncouragement({
 
           <p>
             {isComplete
-              ? "A letra A está completa. Excelente trabalho!"
+              ? `A letra ${letter} está completa. Excelente trabalho!`
               : hasAttempt
                 ? "Segue os caminhos numerados e tenta acompanhar os traços."
                 : isDrawing

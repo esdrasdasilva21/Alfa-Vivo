@@ -238,6 +238,7 @@ export default function LetterDrawing({
 
         {/* Mascote e mensagem de incentivo */}
         <DrawingEncouragement
+          letter={guide.uppercase}
           isComplete={isComplete}
           hasAttempt={hasAttempt}
           isDrawing={isDrawing}
