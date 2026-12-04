@@ -248,6 +248,7 @@ export default function LetterDrawing({
 
       {/* Mensagem inferior */}
       <DrawingHint
+        letter={guide.uppercase}
         isComplete={isComplete}
         hasAttempt={hasAttempt}
         isDrawing={isDrawing}
