@@ -19,8 +19,7 @@ import {
   renderCanvas,
 } from "./Utils/canvasRenderer";
 
-import { RotateCcw, Pencil } from "lucide-react";
-import DrawingCanvas from "./components/DrawingCanvas.tsx";
+import DrawingCanvas from "./components/DrawingCanvas";
 import DrawingActions from "./components/DrawingActions";
 
 import "./letter-drawing.css";
@@ -193,10 +192,6 @@ export default function LetterDrawing({
     ? false
     : { opacity: 0, y: 18 };
 
-  const buttonTap = shouldReduceMotion
-    ? undefined
-    : { scale: 0.96 };
-
   const messageKey = isComplete
     ? "complete"
     : hasAttempt
@@ -243,46 +238,20 @@ export default function LetterDrawing({
             delay: shouldReduceMotion ? 0 : 0.12,
           }}
         >
-                <DrawingCanvas
-          canvasRef={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-                />
-          {/* Botões de interação */}
-          <motion.div
-            className="letter-drawing-actions"
-            initial={shouldReduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.4,
-              delay: shouldReduceMotion ? 0 : 0.2,
-            }}
-          >
-            <motion.button
-              type="button"
-              className="letter-drawing-clear"
-              onClick={handleClear}
-              whileTap={buttonTap}
-            >
-              <RotateCcw size={17} aria-hidden="true" />
-              Recomeçar
-            </motion.button>
+          <DrawingCanvas
+            canvasRef={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
+          />
 
-            <motion.button
-              type="button"
-              className={`letter-drawing-demo ${
-                showDemo ? "is-active" : ""
-              }`}
-              onClick={handleShowDemo}
-              aria-pressed={showDemo}
-              whileTap={buttonTap}
-            >
-              <Pencil size={17} aria-hidden="true" />
-              {showDemo ? "Esconder exemplo" : "Ver como se faz"}
-            </motion.button>
-          </motion.div>
+          <DrawingActions
+            onClear={handleClear}
+            onToggleDemo={handleShowDemo}
+            showDemo={showDemo}
+            shouldReduceMotion={shouldReduceMotion}
+          />
         </motion.div>
 
         {/* Mascote e mensagem de incentivo */}
