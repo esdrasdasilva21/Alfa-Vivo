@@ -216,8 +216,7 @@ export default function LetterPlay({
   if (finished && firstTryHits >= MIN_HITS_TO_CELEBRATE) {
     return (
       <motion.div
-       initial={{ opacity: 0, y: 100, scale: 0.8 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+       animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -60, scale: 0.9 }}
         transition={{
           duration: 1.5,
