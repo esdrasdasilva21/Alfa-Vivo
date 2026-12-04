@@ -363,7 +363,7 @@ export default function LetterPage() {
         </AnimatePresence>
 
         <footer className="letter-page-footer">
-          <p>✦ Ao teu ritmo, uma descoberta de cada vez.</p>
+          <p> Ao teu ritmo, uma descoberta de cada vez.</p>
 
           <span>3–5 anos · Português</span>
         </footer>
