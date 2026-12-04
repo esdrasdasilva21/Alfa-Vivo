@@ -432,4 +432,33 @@ Q: {
     },
   ],
 },
+R: {
+  letter: "R",
+  uppercase: "R",
+  lowercase: "r",
+  instruction:
+    "Vamos desenhar a letra R! Começa pelo traço vertical, desenha a curva superior e termina com a diagonal.",
+  paths: [
+    {
+      name: "Traço vertical",
+      type: "line",
+      start: [300, 65],
+      end: [300, 390],
+    },
+    {
+      name: "Curva superior",
+      type: "cubic",
+      start: [300, 65],
+      controlPoint: [650, 65],
+      controlPoint2: [650, 225],
+      end: [300, 225],
+    },
+    {
+      name: "Traço diagonal",
+      type: "line",
+      start: [430, 225],
+      end: [640, 390],
+    },
+  ],
+},
 };
