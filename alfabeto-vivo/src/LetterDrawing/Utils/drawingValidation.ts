@@ -20,10 +20,24 @@ export interface ValidationOptions {
   requiredDirection?: number;
 }
 
+export type PathValidationStatus =
+  | "pending"
+  | "correct"
+  | "incorrect-direction"
+  | "out-of-order";
+
+export interface PathValidationResult {
+  status: PathValidationStatus;
+  coverage: number;
+  direction: number;
+  strokeIndex: number | null;
+}
+
 export interface ValidationResult {
   valid: boolean;
   coveragePerPath: Record<string, number>;
   directionPerPath: Record<string, number>;
+  pathResults: Record<string, PathValidationResult>;
   coveredPaths: string[];
   missedPaths: string[];
   incorrectDirectionPaths: string[];
@@ -185,34 +199,32 @@ export function validateDrawing(
 
   const coveragePerPath: Record<string, number> = {};
   const directionPerPath: Record<string, number> = {};
+  const pathResults: Record<string, PathValidationResult> = {};
 
   const coveredPaths: string[] = [];
   const missedPaths: string[] = [];
   const incorrectDirectionPaths: string[] = [];
   const outOfOrderPaths: string[] = [];
 
-  const emptyResult: ValidationResult = {
-    valid: false,
-    coveragePerPath,
-    directionPerPath,
-    coveredPaths,
-    missedPaths: paths.map((path) => path.name),
-    incorrectDirectionPaths,
-    sequenceCorrect: false,
-    outOfOrderPaths,
-  };
+  const matchedStrokeIndices: number[] = [];
 
-  if (
-    paths.length === 0 ||
-    strokes.length === 0 ||
-    totalSamples < 2
-  ) {
-    return emptyResult;
+  if (paths.length === 0 || totalSamples < 2) {
+    return {
+      valid: false,
+      coveragePerPath,
+      directionPerPath,
+      pathResults,
+      coveredPaths,
+      missedPaths,
+      incorrectDirectionPaths,
+      sequenceCorrect: false,
+      outOfOrderPaths,
+    };
   }
 
   const usedStrokes = new Set<number>();
-  const matchedStrokeIndices: number[] = [];
 
+  // Associa cada percurso ao melhor traço disponível.
   for (const path of paths) {
     const samples = getPathSamples(path, totalSamples);
 
@@ -253,15 +265,14 @@ export function validateDrawing(
       }
     }
 
-    coveragePerPath[path.name] = bestCoverage;
-    directionPerPath[path.name] = bestDirection;
-
     if (bestStrokeIndex !== -1) {
       usedStrokes.add(bestStrokeIndex);
-      matchedStrokeIndices.push(bestStrokeIndex);
-    } else {
-      matchedStrokeIndices.push(-1);
     }
+
+    matchedStrokeIndices.push(bestStrokeIndex);
+
+    coveragePerPath[path.name] = bestCoverage;
+    directionPerPath[path.name] = bestDirection;
 
     if (bestCoverage >= requiredCoverage) {
       coveredPaths.push(path.name);
@@ -277,21 +288,61 @@ export function validateDrawing(
     }
   }
 
-  let sequenceCorrect = true;
-  let previousIndex = -1;
+  // Identifica todas as inversões na ordem dos percursos.
+  const outOfOrderSet = new Set<string>();
 
-  matchedStrokeIndices.forEach((strokeIndex, pathIndex) => {
-    if (strokeIndex === -1) {
-      return;
+  for (let i = 0; i < matchedStrokeIndices.length; i += 1) {
+    const currentStrokeIndex = matchedStrokeIndices[i];
+
+    if (currentStrokeIndex === -1) continue;
+
+    for (
+      let j = i + 1;
+      j < matchedStrokeIndices.length;
+      j += 1
+    ) {
+      const nextStrokeIndex = matchedStrokeIndices[j];
+
+      if (
+        nextStrokeIndex !== -1 &&
+        currentStrokeIndex > nextStrokeIndex
+      ) {
+        outOfOrderSet.add(paths[i].name);
+        outOfOrderSet.add(paths[j].name);
+      }
+    }
+  }
+
+  outOfOrderPaths.push(...outOfOrderSet);
+
+  const sequenceCorrect = outOfOrderPaths.length === 0;
+
+  // Determina o estado individual de cada percurso.
+  for (let i = 0; i < paths.length; i += 1) {
+    const pathName = paths[i].name;
+    const coverage = coveragePerPath[pathName];
+    const direction = directionPerPath[pathName];
+    const strokeIndex = matchedStrokeIndices[i];
+
+    let status: PathValidationStatus = "pending";
+
+    if (coverage >= requiredCoverage) {
+      if (direction < requiredDirection) {
+        status = "incorrect-direction";
+      } else if (outOfOrderSet.has(pathName)) {
+        status = "out-of-order";
+      } else {
+        status = "correct";
+      }
     }
 
-    if (strokeIndex <= previousIndex) {
-      sequenceCorrect = false;
-      outOfOrderPaths.push(paths[pathIndex].name);
-    }
-
-    previousIndex = strokeIndex;
-  });
+    pathResults[pathName] = {
+      status,
+      coverage,
+      direction,
+      strokeIndex: strokeIndex === -1 ? null : strokeIndex,
+    };
+  }
 
   return {
     valid:
@@ -300,6 +351,7 @@ export function validateDrawing(
       sequenceCorrect,
     coveragePerPath,
     directionPerPath,
+    pathResults,
     coveredPaths,
     missedPaths,
     incorrectDirectionPaths,
