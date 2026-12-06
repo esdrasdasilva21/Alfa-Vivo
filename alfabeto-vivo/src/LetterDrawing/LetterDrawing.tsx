@@ -90,6 +90,24 @@ export default function LetterDrawing({
     setValidationResult(null);
   }, [guide]);
 
+  // Determina os percursos que passaram na validação.
+  const completedPaths =
+    validationResult?.sequenceCorrect
+      ? validationResult.coveredPaths.filter(
+          (pathName) =>
+            !validationResult.incorrectDirectionPaths.includes(
+              pathName,
+            ),
+        )
+      : [];
+
+  // Identifica o percurso que está a ser desenhado.
+  const activePathIndex =
+    isDrawing &&
+    strokesRef.current.length <= guide.paths.length
+      ? strokesRef.current.length - 1
+      : null;
+
   function getCanvasPoint(
     event: ReactPointerEvent<HTMLCanvasElement>,
     canvas: HTMLCanvasElement,
@@ -119,7 +137,6 @@ export default function LetterDrawing({
 
     setIsDrawing(true);
     setHasAttempt(false);
-    setValidationResult(null);
 
     strokesRef.current.push([
       getCanvasPoint(event, canvas),
@@ -159,10 +176,12 @@ export default function LetterDrawing({
       guide.paths,
     );
 
+    // Atualiza o progresso após cada percurso.
+    setValidationResult(result);
+
     if (result.valid && !completedRef.current) {
       completedRef.current = true;
 
-      setValidationResult(result);
       setIsComplete(true);
       setHasAttempt(false);
 
@@ -172,7 +191,6 @@ export default function LetterDrawing({
     }
 
     if (strokesRef.current.length >= guide.paths.length) {
-      setValidationResult(result);
       setHasAttempt(true);
     }
   }
@@ -230,7 +248,6 @@ export default function LetterDrawing({
         .filter(Boolean)
         .join(" ")}
     >
-      {/* Título e instruções */}
       <motion.header
         className="letter-drawing-heading"
         initial={entranceInitial}
@@ -242,7 +259,6 @@ export default function LetterDrawing({
       </motion.header>
 
       <div className="letter-drawing-layout">
-        {/* Área principal de desenho */}
         <motion.div
           className="letter-drawing-main"
           initial={entranceInitial}
@@ -252,15 +268,20 @@ export default function LetterDrawing({
             delay: shouldReduceMotion ? 0 : 0.12,
           }}
         >
-         <DrawingCanvas
-      letter={guide.uppercase}
-      canvasRef={canvasRef}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      onPointerCancel={handlePointerCancel}
-              />
-  <DrawingGuide paths={guide.paths} />
+          <DrawingCanvas
+            letter={guide.uppercase}
+            canvasRef={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerCancel}
+          >
+            <DrawingGuide
+              paths={guide.paths}
+              completedPaths={completedPaths}
+              activePathIndex={activePathIndex}
+            />
+          </DrawingCanvas>
 
           <DrawingActions
             onClear={handleClear}
@@ -270,7 +291,6 @@ export default function LetterDrawing({
           />
         </motion.div>
 
-        {/* Mascote e mensagem de incentivo */}
         <DrawingEncouragement
           letter={guide.uppercase}
           isComplete={isComplete}
@@ -280,7 +300,6 @@ export default function LetterDrawing({
         />
       </div>
 
-      {/* Mensagem inferior */}
       <DrawingHint
         letter={guide.uppercase}
         isComplete={isComplete}
@@ -289,7 +308,6 @@ export default function LetterDrawing({
         shouldReduceMotion={shouldReduceMotion}
       />
 
-      {/* Feedback da validação */}
       <DrawingFeedback
         result={validationResult}
         isComplete={isComplete}
