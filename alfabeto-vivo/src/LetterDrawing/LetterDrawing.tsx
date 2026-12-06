@@ -18,10 +18,16 @@ import {
   renderCanvas,
 } from "./Utils/canvasRenderer";
 
+import {
+  validateDrawing,
+  type ValidationResult,
+} from "./Utils/drawingValidation";
+
 import DrawingCanvas from "./components/DrawingCanvas";
 import DrawingActions from "./components/DrawingActions";
 import DrawingEncouragement from "./components/DrawingEncouragement";
 import DrawingHint from "./components/DrawingHint";
+import DrawingFeedback from "./components/DrawingFeedback";
 
 import "./letter-drawing.css";
 
@@ -29,8 +35,6 @@ import type {
   DrawingPoint,
   LetterGuide,
 } from "./types/drawing.types";
-
-import { validateDrawing } from "./Utils/drawingValidation";
 
 type LetterDrawingProps = {
   guide: LetterGuide;
@@ -54,6 +58,9 @@ export default function LetterDrawing({
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasAttempt, setHasAttempt] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+
+  const [validationResult, setValidationResult] =
+    useState<ValidationResult | null>(null);
 
   const redraw = useCallback(() => {
     renderCanvas(
@@ -79,6 +86,7 @@ export default function LetterDrawing({
     setHasAttempt(false);
     setIsComplete(false);
     setShowDemo(false);
+    setValidationResult(null);
   }, [guide]);
 
   function getCanvasPoint(
@@ -105,10 +113,12 @@ export default function LetterDrawing({
     if (!canvas) return;
 
     canvas.setPointerCapture(event.pointerId);
+
     isDrawingRef.current = true;
 
     setIsDrawing(true);
     setHasAttempt(false);
+    setValidationResult(null);
 
     strokesRef.current.push([
       getCanvasPoint(event, canvas),
@@ -126,34 +136,58 @@ export default function LetterDrawing({
     event.preventDefault();
 
     const canvas = canvasRef.current;
+
     const currentStroke =
       strokesRef.current[strokesRef.current.length - 1];
 
     if (!canvas || !currentStroke) return;
 
     currentStroke.push(getCanvasPoint(event, canvas));
+
     redraw();
   }
 
-  function handlePointerEnd () {
+  function handlePointerEnd() {
     if (!isDrawingRef.current) return;
 
     isDrawingRef.current = false;
     setIsDrawing(false);
 
-    const result =validateDrawing(strokesRef.current, guide.paths);
+    const result = validateDrawing(
+      strokesRef.current,
+      guide.paths,
+    );
 
     if (result.valid && !completedRef.current) {
       completedRef.current = true;
+
+      setValidationResult(result);
       setIsComplete(true);
       setHasAttempt(false);
+
       onComplete?.();
+
       return;
     }
 
     if (strokesRef.current.length >= guide.paths.length) {
+      setValidationResult(result);
       setHasAttempt(true);
     }
+  }
+
+  function handlePointerCancel() {
+    if (!isDrawingRef.current) return;
+
+    isDrawingRef.current = false;
+
+    // Remove o percurso interrompido.
+    strokesRef.current.pop();
+
+    setIsDrawing(false);
+    setHasDrawing(strokesRef.current.length > 0);
+
+    redraw();
   }
 
   function handleClear() {
@@ -165,6 +199,7 @@ export default function LetterDrawing({
     setIsDrawing(false);
     setHasAttempt(false);
     setIsComplete(false);
+    setValidationResult(null);
 
     redraw();
   }
@@ -222,7 +257,7 @@ export default function LetterDrawing({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
-            onPointerCancel={handlePointerEnd}
+            onPointerCancel={handlePointerCancel}
           />
 
           <DrawingActions
@@ -250,6 +285,13 @@ export default function LetterDrawing({
         hasAttempt={hasAttempt}
         isDrawing={isDrawing}
         shouldReduceMotion={shouldReduceMotion}
+      />
+
+      {/* Feedback da validação */}
+      <DrawingFeedback
+        result={validationResult}
+        isComplete={isComplete}
+        visible={hasAttempt || isComplete}
       />
     </section>
   );
