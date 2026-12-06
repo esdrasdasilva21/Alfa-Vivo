@@ -135,16 +135,13 @@ export default function LetterDrawing({
     redraw();
   }
 
-  function handlePointerEnd() {
+  function handlePointerEnd () {
     if (!isDrawingRef.current) return;
 
     isDrawingRef.current = false;
     setIsDrawing(false);
 
-    const result = validateDrawing(
-      strokesRef.current,
-      letterAPaths,
-    );
+    const result =validateDrawing(strokesRef.current, guide.paths);
 
     if (result.valid && !completedRef.current) {
       completedRef.current = true;
