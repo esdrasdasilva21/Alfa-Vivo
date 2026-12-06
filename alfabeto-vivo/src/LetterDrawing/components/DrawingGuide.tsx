@@ -11,17 +11,25 @@ import type {
   LetterPath,
 } from "../types/drawing.types";
 
+import type {
+  PathValidationResult,
+  PathValidationStatus,
+} from "../Utils/drawingValidation";
+
 type DrawingGuideProps = {
   paths: LetterPath[];
   completedPaths?: string[];
+  pathResults?: Record<string, PathValidationResult>;
   activePathIndex?: number | null;
   visible?: boolean;
 };
 
-const GUIDE_COLORS = {
+const GUIDE_COLORS: Record<PathValidationStatus | "active", string> = {
   pending: "#ef7867",
   active: "#ffca45",
-  completed: "#b9ddc5",
+  correct: "#b9ddc5",
+  "incorrect-direction": "#d9c9f2",
+  "out-of-order": "#c7e8f5",
 };
 
 function getPathPoint(
@@ -75,6 +83,7 @@ function getPathPoint(
 export default function DrawingGuide({
   paths,
   completedPaths = [],
+  pathResults,
   activePathIndex = null,
   visible = true,
 }: DrawingGuideProps) {
@@ -89,11 +98,12 @@ export default function DrawingGuide({
     return null;
   }
 
-  const markers = [
-    { id: `${markerPrefix}-pending`, color: GUIDE_COLORS.pending },
-    { id: `${markerPrefix}-active`, color: GUIDE_COLORS.active },
-    { id: `${markerPrefix}-completed`, color: GUIDE_COLORS.completed },
-  ];
+  const markers = Object.entries(GUIDE_COLORS).map(
+    ([status, color]) => ({
+      id: `${markerPrefix}-${status}`,
+      color,
+    }),
+  );
 
   return (
     <svg
@@ -130,26 +140,30 @@ export default function DrawingGuide({
         const start = getPathPoint(path, 0.52);
         const end = getPathPoint(path, 0.72);
 
-        const isCompleted = completedPaths.includes(path.name);
+        const validation = pathResults?.[path.name];
+
         const isActive = activePathIndex === index;
 
-        const status = isCompleted
-          ? "completed"
-          : isActive
+        const status: PathValidationStatus | "active" =
+          isActive
             ? "active"
-            : "pending";
+            : validation?.status ??
+              (completedPaths.includes(path.name)
+                ? "correct"
+                : "pending");
 
         const color = GUIDE_COLORS[status];
 
-        const animation = isActive && !shouldReduceMotion
-          ? {
-              opacity: [0.65, 1, 0.65],
-              strokeWidth: [5, 7, 5],
-            }
-          : {
-              opacity: isCompleted ? 0.65 : 0.95,
-              strokeWidth: isActive ? 6 : 5,
-            };
+        const animation =
+          isActive && !shouldReduceMotion
+            ? {
+                opacity: [0.65, 1, 0.65],
+                strokeWidth: [5, 7, 5],
+              }
+            : {
+                opacity: status === "correct" ? 0.7 : 0.95,
+                strokeWidth: 5,
+              };
 
         const transition = shouldReduceMotion
           ? { duration: 0 }
