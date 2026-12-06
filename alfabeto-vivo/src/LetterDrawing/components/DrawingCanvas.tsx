@@ -1,5 +1,6 @@
 
 import type {
+  ReactNode,
   RefObject,
   PointerEvent as ReactPointerEvent,
 } from "react";
@@ -20,6 +21,7 @@ type DrawingCanvasProps = {
   ) => void;
   onPointerUp: () => void;
   onPointerCancel: () => void;
+  children?: ReactNode;
 };
 
 export default function DrawingCanvas({
@@ -29,6 +31,7 @@ export default function DrawingCanvas({
   onPointerMove,
   onPointerUp,
   onPointerCancel,
+  children,
 }: DrawingCanvasProps) {
   return (
     <div className="letter-drawing-board">
@@ -43,6 +46,8 @@ export default function DrawingCanvas({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
       />
+
+      {children}
     </div>
   );
 }

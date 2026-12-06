@@ -610,3 +610,20 @@
     transition: none;
   }
 }
+
+/* DRAWING GUIDE OVERLAY */
+
+.letter-drawing-board {
+  position: relative;
+  isolation: isolate;
+}
+
+.drawing-guide-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
