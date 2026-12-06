@@ -627,3 +627,45 @@
   overflow: visible;
   pointer-events: none;
 }
+/* =========================================
+   DRAWING GUIDE — ESTADOS DAS SETAS
+========================================= */
+
+.drawing-guide-arrow {
+  transition:
+    filter 0.25s ease,
+    stroke-dasharray 0.25s ease;
+}
+
+/* Percurso pendente */
+.drawing-guide-arrow-pending {
+  stroke-dasharray: none;
+}
+
+/* Percurso activo */
+.drawing-guide-arrow-active {
+  filter: drop-shadow(0 0 5px rgba(255, 202, 69, 0.75));
+}
+
+/* Percurso correcto */
+.drawing-guide-arrow-correct {
+  filter: drop-shadow(0 0 2px rgba(143, 201, 165, 0.4));
+}
+
+/* Direcção incorrecta */
+.drawing-guide-arrow-incorrect-direction {
+  stroke-dasharray: 8 5;
+}
+
+/* Percurso fora da ordem */
+.drawing-guide-arrow-out-of-order {
+  stroke-dasharray: 2 5;
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  .drawing-guide-arrow {
+    transition: none;
+    filter: none;
+  }
+}
