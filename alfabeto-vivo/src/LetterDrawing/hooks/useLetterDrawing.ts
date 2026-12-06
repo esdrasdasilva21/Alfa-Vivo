@@ -68,7 +68,6 @@ export function useLetterDrawing({
     );
   }, [showDemo, guide.paths]);
 
-  // Reinicia a atividade quando a letra muda.
   useEffect(() => {
     strokesRef.current = [];
     isDrawingRef.current = false;
@@ -82,20 +81,11 @@ export function useLetterDrawing({
     setValidationResult(null);
   }, [guide]);
 
-  // Atualiza o canvas sempre que necessário.
   useEffect(() => {
     redraw();
   }, [redraw]);
 
-  const completedPaths =
-    validationResult?.sequenceCorrect
-      ? validationResult.coveredPaths.filter(
-          (pathName) =>
-            !validationResult.incorrectDirectionPaths.includes(
-              pathName,
-            ),
-        )
-      : [];
+  const pathResults = validationResult?.pathResults ?? {};
 
   const activePathIndex =
     isDrawing &&
@@ -219,7 +209,7 @@ export function useLetterDrawing({
     isComplete,
     validationResult,
 
-    completedPaths,
+    pathResults,
     activePathIndex,
 
     handlePointerDown,

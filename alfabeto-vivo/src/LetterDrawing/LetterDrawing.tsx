@@ -39,14 +39,13 @@ export default function LetterDrawing({
     hasAttempt,
     isComplete,
     validationResult,
-    completedPaths,
-    activePathIndex,
     handlePointerDown,
     handlePointerMove,
     handlePointerEnd,
     handlePointerCancel,
     handleClear,
-    handleShowDemo,
+    handleShowDemo, pathResults,
+  activePathIndex,
   } = useLetterDrawing({
     guide,
     onComplete,
@@ -101,11 +100,11 @@ export default function LetterDrawing({
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerCancel}
           >
-            <DrawingGuide
-              paths={guide.paths}
-              completedPaths={completedPaths}
-              activePathIndex={activePathIndex}
-            />
+               <DrawingGuide
+            paths={guide.paths}
+            pathResults={pathResults}
+            activePathIndex={activePathIndex}
+                  />
           </DrawingCanvas>
 
           <DrawingActions
