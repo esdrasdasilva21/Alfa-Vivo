@@ -1,3 +1,4 @@
+
 import type {
   Coordinate,
   DrawingPoint,
@@ -8,6 +9,27 @@ export const DEFAULT_TOLERANCE = 24;
 export const DEFAULT_REQUIRED_COVERAGE = 0.7;
 export const DEFAULT_TOTAL_SAMPLES = 45;
 export const MIN_POINTS_PER_STROKE = 3;
+export const DEFAULT_REQUIRED_DIRECTION = 0.75;
+
+const ALLOWED_BACKTRACK = 2;
+
+export interface ValidationOptions {
+  tolerance?: number;
+  requiredCoverage?: number;
+  totalSamples?: number;
+  requiredDirection?: number;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  coveragePerPath: Record<string, number>;
+  directionPerPath: Record<string, number>;
+  coveredPaths: string[];
+  missedPaths: string[];
+  incorrectDirectionPaths: string[];
+  sequenceCorrect: boolean;
+  outOfOrderPaths: string[];
+}
 
 function getPathPoint(
   path: LetterPath,
@@ -16,40 +38,27 @@ function getPathPoint(
   const [x, y] = path.start;
   const [endX, endY] = path.end;
 
-  if (path.type === "quadratic") {
+  if (path.type === "quadratic" && path.controlPoint) {
     const control = path.controlPoint;
-
-    if (!control) {
-      return [
-        x + (endX - x) * progress,
-        y + (endY - y) * progress,
-      ];
-    }
-
     const inverse = 1 - progress;
 
     return [
       inverse ** 2 * x +
         2 * inverse * progress * control[0] +
         progress ** 2 * endX,
-
       inverse ** 2 * y +
         2 * inverse * progress * control[1] +
         progress ** 2 * endY,
     ];
   }
 
-  if (path.type === "cubic") {
+  if (
+    path.type === "cubic" &&
+    path.controlPoint &&
+    path.controlPoint2
+  ) {
     const control1 = path.controlPoint;
     const control2 = path.controlPoint2;
-
-    if (!control1 || !control2) {
-      return [
-        x + (endX - x) * progress,
-        y + (endY - y) * progress,
-      ];
-    }
-
     const inverse = 1 - progress;
 
     return [
@@ -57,7 +66,6 @@ function getPathPoint(
         3 * inverse ** 2 * progress * control1[0] +
         3 * inverse * progress ** 2 * control2[0] +
         progress ** 3 * endX,
-
       inverse ** 3 * y +
         3 * inverse ** 2 * progress * control1[1] +
         3 * inverse * progress ** 2 * control2[1] +
@@ -81,29 +89,86 @@ function calculateDistance(
   );
 }
 
-function isPointCovered(
-  sample: Coordinate,
-  drawnPoints: DrawingPoint[],
-  tolerance: number,
-): boolean {
-  return drawnPoints.some((point) => {
-    return (
-      calculateDistance([point[0], point[1]], sample) <= tolerance
-    );
+function getPathSamples(
+  path: LetterPath,
+  totalSamples: number,
+): Coordinate[] {
+  return Array.from({ length: totalSamples }, (_, index) => {
+    const progress = index / (totalSamples - 1);
+    return getPathPoint(path, progress);
   });
 }
 
-export interface ValidationOptions {
-  tolerance?: number;
-  requiredCoverage?: number;
-  totalSamples?: number;
+function calculateCoverage(
+  samples: Coordinate[],
+  stroke: DrawingPoint[],
+  tolerance: number,
+): number {
+  let coveredSamples = 0;
+
+  for (const sample of samples) {
+    const isCovered = stroke.some((point) =>
+      calculateDistance(
+        [point[0], point[1]],
+        sample,
+      ) <= tolerance,
+    );
+
+    if (isCovered) {
+      coveredSamples += 1;
+    }
+  }
+
+  return coveredSamples / samples.length;
 }
 
-export interface ValidationResult {
-  valid: boolean;
-  coveragePerPath: Record<string, number>;
-  coveredPaths: string[];
-  missedPaths: string[];
+function calculateDirection(
+  samples: Coordinate[],
+  stroke: DrawingPoint[],
+  tolerance: number,
+): number {
+  const matchedIndices: number[] = [];
+
+  for (const point of stroke) {
+    let nearestIndex = -1;
+    let nearestDistance = Infinity;
+
+    samples.forEach((sample, index) => {
+      const distance = calculateDistance(
+        [point[0], point[1]],
+        sample,
+      );
+
+      if (
+        distance <= tolerance &&
+        distance < nearestDistance
+      ) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    if (nearestIndex !== -1) {
+      matchedIndices.push(nearestIndex);
+    }
+  }
+
+  if (matchedIndices.length < 2) {
+    return 0;
+  }
+
+  let correctTransitions = 0;
+
+  for (let i = 1; i < matchedIndices.length; i += 1) {
+    const difference =
+      matchedIndices[i] - matchedIndices[i - 1];
+
+    if (difference >= -ALLOWED_BACKTRACK) {
+      correctTransitions += 1;
+    }
+  }
+
+  return correctTransitions / (matchedIndices.length - 1);
 }
 
 export function validateDrawing(
@@ -115,60 +180,130 @@ export function validateDrawing(
     tolerance = DEFAULT_TOLERANCE,
     requiredCoverage = DEFAULT_REQUIRED_COVERAGE,
     totalSamples = DEFAULT_TOTAL_SAMPLES,
+    requiredDirection = DEFAULT_REQUIRED_DIRECTION,
   } = options;
 
   const coveragePerPath: Record<string, number> = {};
+  const directionPerPath: Record<string, number> = {};
+
   const coveredPaths: string[] = [];
   const missedPaths: string[] = [];
+  const incorrectDirectionPaths: string[] = [];
+  const outOfOrderPaths: string[] = [];
 
-  if (paths.length === 0 || strokes.length === 0) {
-    return {
-      valid: false,
-      coveragePerPath,
-      coveredPaths,
-      missedPaths: paths.map((path) => path.name),
-    };
+  const emptyResult: ValidationResult = {
+    valid: false,
+    coveragePerPath,
+    directionPerPath,
+    coveredPaths,
+    missedPaths: paths.map((path) => path.name),
+    incorrectDirectionPaths,
+    sequenceCorrect: false,
+    outOfOrderPaths,
+  };
+
+  if (
+    paths.length === 0 ||
+    strokes.length === 0 ||
+    totalSamples < 2
+  ) {
+    return emptyResult;
   }
 
-  for (const path of paths) {
-    let bestCoverage = 0;
+  const usedStrokes = new Set<number>();
+  const matchedStrokeIndices: number[] = [];
 
-    for (const stroke of strokes) {
-      if (stroke.length < MIN_POINTS_PER_STROKE) {
+  for (const path of paths) {
+    const samples = getPathSamples(path, totalSamples);
+
+    let bestCoverage = 0;
+    let bestDirection = 0;
+    let bestStrokeIndex = -1;
+
+    for (let i = 0; i < strokes.length; i += 1) {
+      if (
+        usedStrokes.has(i) ||
+        strokes[i].length < MIN_POINTS_PER_STROKE
+      ) {
         continue;
       }
 
-      let coveredSamples = 0;
+      const coverage = calculateCoverage(
+        samples,
+        strokes[i],
+        tolerance,
+      );
 
-      for (let i = 0; i < totalSamples; i += 1) {
-        const progress = i / (totalSamples - 1);
-        const sample = getPathPoint(path, progress);
+      const direction = calculateDirection(
+        samples,
+        strokes[i],
+        tolerance,
+      );
 
-        if (isPointCovered(sample, stroke, tolerance)) {
-          coveredSamples += 1;
-        }
-      }
-
-      const coverage = coveredSamples / totalSamples;
-
-      if (coverage > bestCoverage) {
+      if (
+        coverage > bestCoverage ||
+        (
+          coverage === bestCoverage &&
+          direction > bestDirection
+        )
+      ) {
         bestCoverage = coverage;
+        bestDirection = direction;
+        bestStrokeIndex = i;
       }
     }
 
     coveragePerPath[path.name] = bestCoverage;
+    directionPerPath[path.name] = bestDirection;
+
+    if (bestStrokeIndex !== -1) {
+      usedStrokes.add(bestStrokeIndex);
+      matchedStrokeIndices.push(bestStrokeIndex);
+    } else {
+      matchedStrokeIndices.push(-1);
+    }
 
     if (bestCoverage >= requiredCoverage) {
       coveredPaths.push(path.name);
     } else {
       missedPaths.push(path.name);
     }
+
+    if (
+      bestCoverage >= requiredCoverage &&
+      bestDirection < requiredDirection
+    ) {
+      incorrectDirectionPaths.push(path.name);
+    }
   }
 
+  let sequenceCorrect = true;
+  let previousIndex = -1;
+
+  matchedStrokeIndices.forEach((strokeIndex, pathIndex) => {
+    if (strokeIndex === -1) {
+      return;
+    }
+
+    if (strokeIndex <= previousIndex) {
+      sequenceCorrect = false;
+      outOfOrderPaths.push(paths[pathIndex].name);
+    }
+
+    previousIndex = strokeIndex;
+  });
+
   return {
-    valid: missedPaths.length === 0,
+    valid:
+      missedPaths.length === 0 &&
+      incorrectDirectionPaths.length === 0 &&
+      sequenceCorrect,
     coveragePerPath,
+    directionPerPath,
     coveredPaths,
     missedPaths,
+    incorrectDirectionPaths,
+    sequenceCorrect,
+    outOfOrderPaths,
   };
 }
