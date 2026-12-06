@@ -1,6 +1,11 @@
 
 import { useId } from "react";
 
+import {
+  motion,
+  useReducedMotion,
+} from "motion/react";
+
 import type {
   Coordinate,
   LetterPath,
@@ -74,6 +79,10 @@ export default function DrawingGuide({
   visible = true,
 }: DrawingGuideProps) {
   const generatedId = useId();
+  const prefersReducedMotion = useReducedMotion();
+
+  const shouldReduceMotion = prefersReducedMotion ?? false;
+
   const markerPrefix = `drawing-arrow-${generatedId.replace(/:/g, "")}`;
 
   if (!visible || paths.length === 0) {
@@ -132,18 +141,56 @@ export default function DrawingGuide({
 
         const color = GUIDE_COLORS[status];
 
+        const animation = isActive && !shouldReduceMotion
+          ? {
+              opacity: [0.65, 1, 0.65],
+              strokeWidth: [5, 7, 5],
+            }
+          : {
+              opacity: isCompleted ? 0.65 : 0.95,
+              strokeWidth: isActive ? 6 : 5,
+            };
+
+        const transition = shouldReduceMotion
+          ? { duration: 0 }
+          : isActive
+            ? {
+                opacity: {
+                  duration: 1.3,
+                  repeat: Infinity,
+                  ease: "easeInOut" as const,
+                },
+                strokeWidth: {
+                  duration: 1.3,
+                  repeat: Infinity,
+                  ease: "easeInOut" as const,
+                },
+                stroke: {
+                  duration: 0.3,
+                  ease: "easeOut" as const,
+                },
+              }
+            : {
+                duration: 0.35,
+                ease: "easeOut" as const,
+              };
+
         return (
-          <line
+          <motion.line
             key={`${path.name}-${index}`}
             x1={start[0]}
             y1={start[1]}
             x2={end[0]}
             y2={end[1]}
             stroke={color}
-            strokeWidth={isActive ? 6 : 5}
             strokeLinecap="round"
             markerEnd={`url(#${markerPrefix}-${status})`}
-            opacity={isCompleted ? 0.65 : 0.95}
+            initial={false}
+            animate={{
+              stroke: color,
+              ...animation,
+            }}
+            transition={transition}
           />
         );
       })}
