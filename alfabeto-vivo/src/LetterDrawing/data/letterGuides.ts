@@ -378,6 +378,58 @@ M: {
     },
   ],
 },
+N: {
+  letter: "N",
+  uppercase: "N",
+  lowercase: "n",
+  instruction:
+    "Vamos desenhar a letra N! Começa no topo, desce pelo lado esquerdo, sobe na diagonal e termina a descer pelo lado direito.",
+  paths: [
+    {
+      name: "Traço vertical esquerdo",
+      type: "line",
+      start: [300, 65],
+      end: [300, 390],
+    },
+    {
+      name: "Diagonal",
+      type: "line",
+      start: [300, 390],
+      end: [600, 65],
+    },
+    {
+      name: "Traço vertical direito",
+      type: "line",
+      start: [600, 65],
+      end: [600, 390],
+    },
+  ],
+},
+O: {
+  letter: "O",
+  uppercase: "O",
+  lowercase: "o",
+  instruction:
+    "Vamos desenhar a letra O! Começa no topo, acompanha a curva pelo lado direito e depois completa o lado esquerdo.",
+  paths: [
+    {
+      name: "Curva direita",
+      type: "cubic",
+      start: [450, 65],
+      controlPoint: [650, 65],
+      controlPoint2: [650, 390],
+      end: [450, 390],
+    },
+    {
+      name: "Curva esquerda",
+      type: "cubic",
+      start: [450, 390],
+      controlPoint: [250, 390],
+      controlPoint2: [250, 65],
+      end: [450, 65],
+    },
+  ],
+},
 P: {
   letter: "P",
   uppercase: "P",
@@ -547,7 +599,39 @@ V: {
     },
   ],
 },
-
+W: {
+  letter: "W",
+  uppercase: "W",
+  lowercase: "w",
+  instruction:
+    "Vamos desenhar a letra W! Começa no topo, desce, sobe até ao centro, volta a descer e termina a subir.",
+  paths: [
+    {
+      name: "Diagonal descendente esquerda",
+      type: "line",
+      start: [280, 65],
+      end: [365, 390],
+    },
+    {
+      name: "Diagonal ascendente esquerda",
+      type: "line",
+      start: [365, 390],
+      end: [450, 220],
+    },
+    {
+      name: "Diagonal descendente direita",
+      type: "line",
+      start: [450, 220],
+      end: [535, 390],
+    },
+    {
+      name: "Diagonal ascendente direita",
+      type: "line",
+      start: [535, 390],
+      end: [620, 65],
+    },
+  ],
+},
 X: {
   letter: "X",
   uppercase: "X",
