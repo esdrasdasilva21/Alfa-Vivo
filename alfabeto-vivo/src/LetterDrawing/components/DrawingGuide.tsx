@@ -8,7 +8,15 @@ import type {
 
 type DrawingGuideProps = {
   paths: LetterPath[];
+  completedPaths?: string[];
+  activePathIndex?: number | null;
   visible?: boolean;
+};
+
+const GUIDE_COLORS = {
+  pending: "#ef7867",
+  active: "#ffca45",
+  completed: "#b9ddc5",
 };
 
 function getPathPoint(
@@ -61,14 +69,22 @@ function getPathPoint(
 
 export default function DrawingGuide({
   paths,
+  completedPaths = [],
+  activePathIndex = null,
   visible = true,
 }: DrawingGuideProps) {
   const generatedId = useId();
-  const markerId = `drawing-arrow-${generatedId.replace(/:/g, "")}`;
+  const markerPrefix = `drawing-arrow-${generatedId.replace(/:/g, "")}`;
 
   if (!visible || paths.length === 0) {
     return null;
   }
+
+  const markers = [
+    { id: `${markerPrefix}-pending`, color: GUIDE_COLORS.pending },
+    { id: `${markerPrefix}-active`, color: GUIDE_COLORS.active },
+    { id: `${markerPrefix}-completed`, color: GUIDE_COLORS.completed },
+  ];
 
   return (
     <svg
@@ -78,29 +94,43 @@ export default function DrawingGuide({
       aria-hidden="true"
     >
       <defs>
-        <marker
-          id={markerId}
-          markerWidth="8"
-          markerHeight="8"
-          refX="6"
-          refY="3"
-          orient="auto"
-          markerUnits="userSpaceOnUse"
-        >
-          <path
-            d="M0,0 L6,3 L0,6"
-            fill="none"
-            stroke="#ef7867"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </marker>
+        {markers.map((marker) => (
+          <marker
+            key={marker.id}
+            id={marker.id}
+            markerWidth="8"
+            markerHeight="8"
+            refX="6"
+            refY="3"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0,0 L6,3 L0,6"
+              fill="none"
+              stroke={marker.color}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </marker>
+        ))}
       </defs>
 
       {paths.map((path, index) => {
         const start = getPathPoint(path, 0.52);
         const end = getPathPoint(path, 0.72);
+
+        const isCompleted = completedPaths.includes(path.name);
+        const isActive = activePathIndex === index;
+
+        const status = isCompleted
+          ? "completed"
+          : isActive
+            ? "active"
+            : "pending";
+
+        const color = GUIDE_COLORS[status];
 
         return (
           <line
@@ -109,11 +139,11 @@ export default function DrawingGuide({
             y1={start[1]}
             x2={end[0]}
             y2={end[1]}
-            stroke="#ef7867"
-            strokeWidth="5"
+            stroke={color}
+            strokeWidth={isActive ? 6 : 5}
             strokeLinecap="round"
-            markerEnd={`url(#${markerId})`}
-            opacity="0.85"
+            markerEnd={`url(#${markerPrefix}-${status})`}
+            opacity={isCompleted ? 0.65 : 0.95}
           />
         );
       })}
