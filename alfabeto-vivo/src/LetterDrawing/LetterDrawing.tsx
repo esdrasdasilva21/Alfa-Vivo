@@ -28,6 +28,7 @@ import DrawingActions from "./components/DrawingActions";
 import DrawingEncouragement from "./components/DrawingEncouragement";
 import DrawingHint from "./components/DrawingHint";
 import DrawingFeedback from "./components/DrawingFeedback";
+import DrawingGuide from "./components/DrawingGuide";
 
 import "./letter-drawing.css";
 
@@ -251,14 +252,15 @@ export default function LetterDrawing({
             delay: shouldReduceMotion ? 0 : 0.12,
           }}
         >
-          <DrawingCanvas
-            letter={guide.uppercase}
-            canvasRef={canvasRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerEnd}
-            onPointerCancel={handlePointerCancel}
-          />
+         <DrawingCanvas
+      letter={guide.uppercase}
+      canvasRef={canvasRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerCancel}
+              />
+  <DrawingGuide paths={guide.paths} />
 
           <DrawingActions
             onClear={handleClear}
