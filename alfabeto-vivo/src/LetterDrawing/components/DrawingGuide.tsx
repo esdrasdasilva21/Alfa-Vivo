@@ -191,7 +191,8 @@ export default function DrawingGuide({
 
         return (
           <motion.line
-            key={`${path.name}-${index}`}
+         key={`${path.name}-${index}`}
+         className={`drawing-guide-arrow drawing-guide-arrow-${status}`}
             x1={start[0]}
             y1={start[1]}
             x2={end[0]}
