@@ -468,3 +468,145 @@
     transform: none;
   }
 }
+
+/* =========================================
+   DRAWING FEEDBACK
+========================================= */
+
+.drawing-feedback {
+  width: 100%;
+  margin-top: 20px;
+  padding: 18px 22px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: #f5f3ed;
+  color: #29434b;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.drawing-feedback-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.drawing-feedback-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.drawing-feedback h3 {
+  margin: 0 0 5px;
+  color: #29434b;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.drawing-feedback p {
+  margin: 0;
+  color: #52666a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Conclusão */
+
+.drawing-feedback-success {
+  background: #eaf5ed;
+  border-color: #b9ddc5;
+}
+
+.drawing-feedback-success .drawing-feedback-icon {
+  color: #397c50;
+}
+
+/* Direção incorreta */
+
+.drawing-feedback-direction {
+  background: #fff5dc;
+  border-color: #ffca45;
+}
+
+.drawing-feedback-direction .drawing-feedback-icon {
+  color: #a87813;
+}
+
+/* Sequência incorreta */
+
+.drawing-feedback-sequence {
+  background: #f0ebfa;
+  border-color: #d9c9f2;
+}
+
+.drawing-feedback-sequence .drawing-feedback-icon {
+  color: #8064b0;
+}
+
+/* Percursos incompletos */
+
+.drawing-feedback-incomplete {
+  background: #fff0eb;
+  border-color: #efb5a8;
+}
+
+.drawing-feedback-incomplete .drawing-feedback-icon {
+  color: #c45b4c;
+}
+
+/* Incentivo geral */
+
+.drawing-feedback-encouragement {
+  background: #edf6fa;
+  border-color: #c7e8f5;
+}
+
+.drawing-feedback-encouragement .drawing-feedback-icon {
+  color: #4c8297;
+}
+
+/* Responsividade */
+
+@media (max-width: 620px) {
+  .drawing-feedback {
+    margin-top: 16px;
+    padding: 15px 16px;
+    border-radius: 16px;
+  }
+
+  .drawing-feedback-content {
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .drawing-feedback-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    font-size: 21px;
+  }
+
+  .drawing-feedback h3 {
+    font-size: 15px;
+  }
+
+  .drawing-feedback p {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing-feedback {
+    transition: none;
+  }
+}
